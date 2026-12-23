@@ -14,7 +14,8 @@ export interface TableState {
   history: Drafts[];
   failed: SaveResult['failed'];
   origin: Origin;
-  saving: boolean;
+  /** The drafts as they stood when Save was pressed, until it lands. */
+  saving: Drafts | null;
   /** What the last save or discard has to say, until the next change. */
   note: string;
   discarded: Drafts | null;
@@ -30,8 +31,7 @@ export type Action =
   | { type: 'saving' }
   | { type: 'saved' }
   | { type: 'view'; view: Partial<View> }
-  | { type: 'resort' }
-  | { type: 'load'; view: View; drafts: Drafts; origin: Origin };
+  | { type: 'resort' };
 
 export function createState(
   films: readonly Film[],
@@ -42,7 +42,7 @@ export function createState(
   return {
     films, drafts, view, origin,
     order: visibleRows(films, drafts, view),
-    history: [], failed: {}, saving: false, note: '', discarded: null,
+    history: [], failed: {}, saving: null, note: '', discarded: null,
   };
 }
 
@@ -93,17 +93,24 @@ export function reducer(state: TableState, action: Action): TableState {
       };
     }
     case 'saving':
-      return { ...state, saving: true, note: '', discarded: null };
+      return { ...state, saving: state.drafts, note: '', discarded: null };
     case 'saved': {
-      const result = save(state.films, state.drafts);
+      if (!state.saving) return state;
+      // Only what was on screen at the press, and hasn't changed since.
+      const sent = Object.fromEntries(
+        Object.entries(state.saving).filter(([key, draft]) => state.drafts[key] === draft),
+      );
+      const result = save(state.films, sent);
+      const drafts = { ...state.drafts };
+      for (const key of result.saved) delete drafts[key];
       const left = Object.keys(result.drafts).length;
       return {
         ...state,
         films: result.films,
-        drafts: result.drafts,
+        drafts,
         failed: result.failed,
         history: [],
-        saving: false,
+        saving: null,
         origin: 'own',
         note: `Saved ${result.saved.length}.${left ? ` ${left} still ${left === 1 ? 'needs' : 'need'} fixing.` : ''}`,
       };
@@ -115,16 +122,5 @@ export function reducer(state: TableState, action: Action): TableState {
     }
     case 'resort':
       return { ...state, order: visibleRows(state.films, state.drafts, state.view) };
-    case 'load':
-      return {
-        ...state,
-        view: action.view,
-        drafts: action.drafts,
-        origin: action.origin,
-        order: visibleRows(state.films, action.drafts, action.view),
-        history: [],
-        note: '',
-        discarded: null,
-      };
   }
 }

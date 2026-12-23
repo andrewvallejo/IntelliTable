@@ -18,3 +18,36 @@
   color: var(--surface);
   font: 600 11px/1 var(--sans);
 }
+
+.content {
+  display: block;
+  min-width: 0;
+}
+
+/* Room between the bar and the stroke. */
+.clearBar > svg[data-mark] {
+  top: calc(100% + 1px);
+}
+
+/* The two layers cross-fade when they're compared. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-compare='on']) .drafted > .content {
+    animation: showSaved 100ms;
+  }
+
+  :global([data-compare='off']) .drafted > .content {
+    animation: showDraft 100ms;
+  }
+
+  @keyframes showSaved {
+    from {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes showDraft {
+    from {
+      opacity: 0.3;
+    }
+  }
+}

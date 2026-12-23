@@ -1,5 +1,5 @@
 import { cells } from './Cells';
-import PencilMark from '../PencilMark/PencilMark';
+import DraftMark from '../PencilMark/DraftMark';
 import { useTableApi, type Surface } from '../context';
 import { columns } from '@/columns';
 import { cellKey, savedText } from '@/utils/drafts';
@@ -19,7 +19,7 @@ interface Props {
 export default function IntelliCell({ film, column, surface, anchor }: Props) {
   const { state, comparing, editing, setEditing, commit, select, moveFrom, phone } = useTableApi();
   const entry = cells[column.type];
-  const { draft, problem } = draftState(state, film, column.key);
+  const { draft } = draftState(state, film, column.key);
   const showDraft = draft !== undefined && !comparing;
   const text = showDraft ? draft : savedText(film, column.key);
   const valid = !(showDraft && entry.validate(draft, column, film));
@@ -52,7 +52,14 @@ export default function IntelliCell({ film, column, surface, anchor }: Props) {
 
   const inPlace = !column.readOnly && !comparing && (column.type === 'boolean' || column.type === 'rating');
   return (
-    <span className={`${styles.value} ${problem && !comparing ? styles.flagged : ''}`}>
+    <span
+      className={[
+        styles.value,
+        column.type === 'progress' ? styles.clearBar : '',
+        draft === undefined ? '' : styles.drafted,
+      ].join(' ')}
+    >
+      <span className={styles.content}>
       <entry.View
         text={text}
         valid={valid}
@@ -60,7 +67,13 @@ export default function IntelliCell({ film, column, surface, anchor }: Props) {
         film={film}
         onSet={inPlace ? (value) => commit(film.id, column.key, value) : undefined}
       />
-      {showDraft && <PencilMark row={film.id} column={columns.indexOf(column)} />}
+      </span>
+      <DraftMark
+        id={cellKey(film.id, column.key)}
+        present={draft !== undefined}
+        column={columns.indexOf(column)}
+        lifted={comparing}
+      />
     </span>
   );
 }

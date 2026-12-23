@@ -1,0 +1,40 @@
+.line {
+  display: grid;
+  grid-template-columns: 88px 1fr 1fr;
+  align-items: center;
+  gap: 2px;
+  padding-left: 8px;
+}
+
+.column {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.way,
+.on {
+  min-height: 30px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 12px;
+  text-align: left;
+}
+
+.way:hover {
+  background: var(--sunk);
+}
+
+.on {
+  background: var(--sunk);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .way,
+  .on {
+    min-height: 44px;
+    font-size: 13px;
+  }
+}

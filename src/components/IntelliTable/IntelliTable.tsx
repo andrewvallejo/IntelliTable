@@ -8,7 +8,10 @@ import PhoneList from './Phone/PhoneList';
 import Record from './Phone/Record';
 import Help from './Help/Help';
 import { TableContext, type Editing, type Move, type Selected, type TableApi } from './context';
-import { useTable } from '@/hooks/useTable';
+import { canStepOut, stepIn, useTable } from '@/hooks/useTable';
+import { usePresence } from '@/hooks/usePresence';
+import { forgetExcept } from './PencilMark/drawn';
+import { reducedMotion } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { columnByKey } from '@/columns';
 import { cellKey, problemWith, withDraft } from '@/utils/drafts';
@@ -29,6 +32,9 @@ export default function IntelliTable() {
   const wantFocus = useRef(false);
   const cameFrom = useRef<Selected | null>(null);
   const search = useRef<HTMLInputElement>(null);
+  const leaving = useRef(false);
+  const wasOpen = useRef(state.view.row);
+  const compared = useRef(false);
   const noticeTimer = useRef(0);
 
   const byId = useMemo(() => new Map(state.films.map((f) => [f.id, f])), [state.films]);
@@ -84,13 +90,43 @@ export default function IntelliTable() {
 
   const openRow = (row: string) => {
     cameFrom.current = { row, col: selected?.row === row ? selected.col : 'stock' };
+    if (!state.view.row) stepIn(state.origin);
     dispatch({ type: 'view', view: { row } });
   };
+  // Its own button takes the same step as Back, so Back is never needed twice.
   const closeRow = () => {
+    if (leaving.current) return;
     setEditing(null);
-    dispatch({ type: 'view', view: { row: null } });
-    if (!phone) select(cameFrom.current ?? (state.view.row ? { row: state.view.row, col: 'stock' } : null), true);
+    if (!canStepOut()) return dispatch({ type: 'view', view: { row: null } });
+    leaving.current = true;
+    history.back();
   };
+
+  // However the row closed, focus goes back to the cell it came from.
+  useEffect(() => {
+    const before = wasOpen.current;
+    wasOpen.current = state.view.row;
+    leaving.current = false;
+    if (state.view.row || !before) return;
+    setEditing(null);
+    if (phone) return;
+    wantFocus.current = true;
+    setSelected({ ...(cameFrom.current ?? { row: before, col: 'stock' }) });
+  }, [state.view.row, phone]);
+
+  useEffect(() => forgetExcept(state.drafts), [state.drafts]);
+
+  // Lets the two layers cross-fade, only while they are changing places.
+  useEffect(() => {
+    if (!comparing && !compared.current) return;
+    compared.current = comparing;
+    const root = document.documentElement;
+    root.dataset.compare = comparing ? 'on' : 'off';
+    const timer = setTimeout(() => delete root.dataset.compare, 150);
+    return () => clearTimeout(timer);
+  }, [comparing]);
+
+  const record = usePresence(phone ? open : undefined, reducedMotion() ? 100 : 280);
 
   const moveColumn = (key: string, by: number) => {
     const cols = [...state.view.cols];
@@ -220,7 +256,7 @@ export default function IntelliTable() {
           <p className={styles.demo}>
             {exampleDrafts && (
               <>
-                Three example edits are pencilled in to show the draft layer.{' '}
+                Three example edits are penciled in to show the draft layer.{' '}
                 {phone ? 'Hold Compare' : <>Hold <kbd>\</kbd></>} to lift them, or{' '}
                 <button type="button" onClick={() => dispatch({ type: 'discard' })}>wipe them off</button>.{' '}
               </>
@@ -237,7 +273,7 @@ export default function IntelliTable() {
         </main>
         {open && !phone && <Inspector film={open} />}
       </div>
-      {open && phone && <Record key={open.id} film={open} />}
+      {record.shown && <Record key={record.shown.id} film={record.shown} leaving={record.leaving} />}
       <Tray
         shownRows={new Set(state.order)}
         onSave={save}

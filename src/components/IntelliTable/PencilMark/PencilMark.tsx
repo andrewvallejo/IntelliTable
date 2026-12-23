@@ -15,17 +15,37 @@ const dash =
 const grain = (seed: number) => ({ maskPosition: `-${(seed * 37) % 150}px 0` });
 
 /** One grease-pencil stroke. The same seed always draws the same stroke. */
-export default function PencilMark({ row, column, onStrip }: { row: string; column: number; onStrip?: boolean }) {
+export default function PencilMark({ row, column, onStrip, draw, onDrawn, lifted, leaving }: {
+  row: string;
+  column: number;
+  onStrip?: boolean;
+  /** Draw it on from the left. */
+  draw?: boolean;
+  onDrawn?: () => void;
+  lifted?: boolean;
+  leaving?: boolean;
+}) {
   const seed = Number(row) * 7 + column * 3;
   const variant = seed % 4;
   return (
     <svg
-      className={onStrip ? styles.strip : styles.mark}
+      className={[
+        onStrip ? styles.strip : styles.mark,
+        draw ? styles.draw : '',
+        lifted ? styles.lifted : '',
+        leaving ? styles.leaving : '',
+      ].join(' ')}
       data-mark
+      onAnimationEnd={onDrawn}
       data-variant={'abcd'[variant]}
       viewBox="0 0 100 10"
       preserveAspectRatio="none"
-      style={{ rotate: `${tilts[Math.floor(seed / 4) % 4]}deg`, ...grain(seed) }}
+      style={{
+        rotate: `${tilts[Math.floor(seed / 4) % 4]}deg`,
+        // The three examples draw one after another.
+        animationDelay: draw ? `${['02', '05', '10'].indexOf(row) * 60}ms` : undefined,
+        ...grain(seed),
+      }}
       aria-hidden="true"
     >
       <path d={strokes[variant]} />
@@ -34,9 +54,9 @@ export default function PencilMark({ row, column, onStrip }: { row: string; colu
 }
 
 /** The slanted dash beside the frame number of a row with drafts. */
-export function PencilDash({ row }: { row: string }) {
+export function PencilDash({ row, lifted }: { row: string; lifted?: boolean }) {
   return (
-    <svg className={styles.dash} data-dash viewBox="0 0 14 14" style={grain(Number(row))} aria-hidden="true">
+    <svg className={`${styles.dash} ${lifted ? styles.lifted : ''}`} data-dash viewBox="0 0 14 14" style={grain(Number(row))} aria-hidden="true">
       <path d={dash} />
     </svg>
   );

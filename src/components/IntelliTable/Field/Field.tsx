@@ -4,12 +4,18 @@ import { cells } from '../IntelliCell/Cells';
 import { useTableApi } from '../context';
 import { cellKey, seenText } from '@/utils/drafts';
 import { draftState } from '@/utils/draftState';
+import { plain } from '@/utils/view';
 import type { ColumnMeta } from '@/types/column';
 import type { Film } from '@/types/table';
 import styles from './Field.module.css';
 
-/** A column's value as a labelled line, in the inspector and on the phone record. */
-export default function Field({ film, column }: { film: Film; column: ColumnMeta }) {
+/** A column's value as a labeled line, in the inspector and on the phone record. */
+export default function Field({ film, column, heading }: {
+  film: Film;
+  column: ColumnMeta;
+  /** The name at the top of an open row: the same field, set large, no label. */
+  heading?: boolean;
+}) {
   const { state, comparing, editing, setEditing, commit, notice, say, phone } = useTableApi();
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const line = useRef<HTMLDivElement>(null);
@@ -31,15 +37,15 @@ export default function Field({ film, column }: { film: Film; column: ColumnMeta
   };
 
   return (
-    <div ref={line} className={styles.field} data-field={column.key}
+    <div ref={line} className={`${styles.field} ${heading ? styles.heading : ''}`} data-field={column.key}
       data-draft={draft !== undefined || undefined} data-invalid={shownProblem ? true : undefined}>
-      <span className={styles.label}>{column.header}</span>
+      {!heading && <span className={styles.label}>{column.header}</span>}
       <div
         ref={setNode}
         className={`${styles.value} ${column.readOnly ? styles.readOnly : ''} ${column.type === 'text' ? styles.wrap : ''}`}
         role={inPlace || active ? undefined : 'button'}
         tabIndex={active ? -1 : 0}
-        aria-label={inPlace || active ? undefined : `${column.header}: ${seenText(film, column.key, state.drafts)}`}
+        aria-label={inPlace || active ? undefined : `${column.header}: ${plain(column.key, seenText(film, column.key, state.drafts), film)}`}
         onClick={() => !active && !inPlace && start()}
         onKeyDown={(e) => {
           if (active) return;

@@ -33,7 +33,7 @@ export default function Row({ film, columns, width, tabCol, selectedCol, editing
           onClick={() => openRow(film.id)}>
           {film.id}
         </button>
-        {drafted && !comparing && <PencilDash row={film.id} />}
+        {drafted && <PencilDash row={film.id} lifted={comparing} />}
       </span>
       {columns.map((column, i) => (
         <Cell
@@ -87,6 +87,7 @@ function Cell({ film, column, last, tabbable, selected, editing, notice, problem
         selected ? styles.selected : '',
         editing ? styles.editing : '',
         column.readOnly ? styles.readOnly : '',
+        problem && !editing ? styles.flagged : '',
       ].join(' ')}
       style={{ width: column.width, flexGrow: last ? 1 : 0 }}
       tabIndex={tabbable ? 0 : -1}

@@ -11,11 +11,12 @@
 
 .mark {
   position: absolute;
-  left: -5px;
+  /* Centered on the value, so a short one isn't marked off to the right. */
+  left: 50%;
   top: calc(100% - 3px);
-  width: calc(100% + 10px);
-  min-width: 22px;
+  width: max(calc(100% + 10px), 22px);
   height: 10px;
+  translate: -50% 0;
 }
 
 .strip {
@@ -28,4 +29,38 @@
 .dash {
   width: 14px;
   height: 14px;
+}
+
+/* Lifted to see what's underneath, and laid back down. */
+.lifted {
+  opacity: 0;
+}
+
+.leaving {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark,
+  .dash {
+    transition: opacity 100ms;
+  }
+
+  .mark.leaving {
+    transition-duration: 240ms;
+  }
+
+  .draw {
+    animation: draw 180ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  }
+
+  @keyframes draw {
+    from {
+      clip-path: inset(-4px 100% -4px 0);
+    }
+
+    to {
+      clip-path: inset(-4px 0 -4px 0);
+    }
+  }
 }

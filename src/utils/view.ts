@@ -117,3 +117,23 @@ export function sortPhrase(sort: Sort): string {
   const column = columnByKey.get(sort.key)!;
   return `${lower(column)}, ${column.order[sort.dir === 'asc' ? 0 : 1]}`;
 }
+
+/** A value in the words the screen uses, for lists and labels. */
+export function plain(col: string, text: string, film: Film) {
+  const column = columnByKey.get(col)!;
+  if (text === '') return column.type === 'date' ? 'no date' : '—';
+  switch (column.type) {
+    case 'boolean':
+      return text === '1' ? 'yes' : 'no';
+    case 'tags':
+      return text.split('~').join(', ');
+    case 'date':
+      return Number.isNaN(Date.parse(text)) ? text : monthYear(text);
+    case 'currency':
+      return Number.isNaN(Number(text)) ? text : `$${text}`;
+    case 'progress':
+      return `${text} of ${film.rollTotal}`;
+    default:
+      return labelOf(column, text);
+  }
+}

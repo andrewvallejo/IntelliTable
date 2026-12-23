@@ -19,7 +19,7 @@
   justify-content: flex-end;
   gap: 8px;
   min-height: 39px;
-  padding: 0 4px;
+  padding: 0 6px 0 4px;
   border-radius: 4px;
   font-size: 14px;
   text-align: right;
@@ -31,7 +31,7 @@
   padding: 8px 4px 10px;
 }
 
-.wrap > span > span {
+.wrap span span {
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -60,7 +60,30 @@
   line-height: 16px;
 }
 
+.heading {
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+}
+
+.heading .value {
+  font: inherit;
+}
+
+.heading .value {
+  justify-content: flex-start;
+  margin: 0 -6px 0 -4px;
+  text-align: left;
+}
+
+.heading .value input {
+  text-align: left;
+}
+
 @media (max-width: 768px) {
+  .heading .value input {
+    font-size: inherit;
+  }
+
   .field {
     min-height: 52px;
   }
@@ -69,4 +92,17 @@
     min-height: 51px;
     font-size: 16px;
   }
+
+  .heading .value {
+    font-size: inherit;
+  }
+}
+
+/* The large name wraps on its own line height, with the stroke close under it. */
+.heading .value span {
+  line-height: 34px;
+}
+
+.heading .value svg[data-mark] {
+  top: calc(100% - 4px);
 }

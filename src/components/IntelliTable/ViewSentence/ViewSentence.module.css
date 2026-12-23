@@ -81,4 +81,11 @@
   .tools {
     height: 44px;
   }
+
+  /* 44px to tap, without moving a letter. */
+  .link,
+  .token {
+    margin-block: -11px;
+    padding-block: 11px;
+  }
 }

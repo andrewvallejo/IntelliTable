@@ -103,15 +103,16 @@
   cursor: not-allowed;
 }
 
+/* The value makes room for the flag, which stays inside the selection ring. */
+.flagged {
+  padding-right: 26px;
+}
+
 .flag {
   position: absolute;
   top: 15px;
-  right: -4px;
+  right: 6px;
   z-index: 1;
-}
-
-.stock .flag {
-  right: 0;
 }
 
 .message {

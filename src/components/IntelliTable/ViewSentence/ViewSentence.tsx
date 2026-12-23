@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import Popover from '../Popover/Popover';
 import FilterPanel from '../FilterPanel/FilterPanel';
 import ColumnsPanel from '../ColumnsPanel/ColumnsPanel';
+import SortPanel from '../SortPanel/SortPanel';
 import { useTableApi } from '../context';
 import { columnByKey, columns } from '@/columns';
 import { filterPhrase, sortPhrase, visibleRows } from '@/utils/view';
@@ -39,14 +40,14 @@ export default function ViewSentence({ onMoveColumn, search }: {
       {remove(filterPhrase(f), () => dispatch({ type: 'view', view: { filters: view.filters.filter((x) => x !== f) } }))}
     </span>
   ));
-  if (view.sort) {
-    parts.push(
-      <span key="sort">
-        sorted by {token(sortPhrase(view.sort), { what: 'sort' })}
-        {remove('sorting', () => dispatch({ type: 'view', view: { sort: null } }))}
-      </span>,
-    );
-  }
+  // Sorting is always in the sentence, so every size can change it.
+  parts.push(
+    <span key="sort">
+      {view.sort ? 'sorted by ' : 'in '}
+      {token(view.sort ? sortPhrase(view.sort) : 'shelf order', { what: 'sort' })}
+      {view.sort && remove('sorting', () => dispatch({ type: 'view', view: { sort: null } }))}
+    </span>,
+  );
 
   const count = narrowed ? `${order.length} of ${films.length}` : `${films.length} film stocks`;
   const q = view.q.trim();
@@ -69,15 +70,14 @@ export default function ViewSentence({ onMoveColumn, search }: {
       <p className={styles.sentence} data-view>
         {count}
         {q && <> matching “{q}”</>}
-        {!changed && ' in shelf order.'}
-        {changed && (view.filters.length ? ': ' : view.sort ? ', ' : '.')}
+        {view.filters.length ? ': ' : changed ? ', ' : ' '}
         {parts.map((part, i) => (
           <span key={i}>
             {i > 0 && ', '}
             {part}
           </span>
         ))}
-        {changed && parts.length > 0 && '.'}
+        .
         {held && (
           <span className={styles.held}>
             {' '}Order held ·{' '}
@@ -120,11 +120,11 @@ export default function ViewSentence({ onMoveColumn, search }: {
         <Popover
           anchor={open.anchor}
           sheet={phone}
-          width={open.what === 'columns' ? 248 : 240}
+          width={open.what === 'columns' ? 248 : open.what === 'sort' ? 340 : 240}
           label={
             open.what === 'columns' ? 'Columns'
               : open.what === 'add' ? 'Add filter'
-                : open.what === 'sort' ? 'Sort' : `Filter ${panel?.header}`
+                : open.what === 'sort' ? 'Sort by' : `Filter ${panel?.header}`
           }
           onClose={() => setOpen(null)}
         >
@@ -137,17 +137,14 @@ export default function ViewSentence({ onMoveColumn, search }: {
                 {c.header}
               </button>
             ))}
-          {open.what === 'sort' && view.sort &&
-            ([['asc', 0], ['desc', 1], [null, null]] as const).map(([dir, word]) => (
-              <button key={String(dir)} type="button" className={list.option}
-                onClick={() => {
-                  dispatch({ type: 'view', view: { sort: dir ? { key: view.sort!.key, dir } : null } });
-                  setOpen(null);
-                }}>
-                <span className={list.check}>{view.sort!.dir === dir ? '✓' : ''}</span>
-                {word === null ? 'Shelf order' : columnByKey.get(view.sort!.key)!.order[word]}
-              </button>
-            ))}
+          {open.what === 'sort' && (
+            <SortPanel
+              onPick={(sort) => {
+                dispatch({ type: 'view', view: { sort } });
+                setOpen(null);
+              }}
+            />
+          )}
         </Popover>
       )}
     </div>
