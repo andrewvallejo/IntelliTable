@@ -1,0 +1,126 @@
+.list {
+  margin: 0 -16px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 64px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.margin {
+  position: absolute;
+  top: 14px;
+  left: 1px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.nameBox {
+  position: relative;
+  min-width: 0;
+  font: 600 16px/20px var(--sans);
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rolls {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  font: 13px/20px var(--mono);
+}
+
+.facts {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.facts > span:last-child {
+  flex: none;
+}
+
+li.nothing {
+  padding: 32px 16px;
+}
+
+.nothing button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.record {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  height: 100dvh;
+  overflow: auto;
+  background: var(--page);
+  padding-bottom: calc(120px + var(--keyboard));
+  box-sizing: border-box;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--strip);
+}
+
+.back {
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--strip-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.heading {
+  margin: 16px 16px 8px;
+  font: 600 32px/34px var(--condensed);
+  overflow-wrap: anywhere;
+}
+
+.heading:focus {
+  outline: 0;
+}
+
+.fields {
+  padding: 0 16px;
+}
