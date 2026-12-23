@@ -1,6 +1,6 @@
 import type { Film } from '@/types/table';
 
-// Stock, maker, type and ISO are real. The shelf, the prices and the people
+// Stock, maker, type, and ISO are real. The shelf, the prices and the people
 // are made up. Roll 25 is ours.
 
 const site: Record<string, string> = {
@@ -12,7 +12,7 @@ const site: Record<string, string> = {
   Lomography: 'https://www.lomography.com',
 };
 
-const type: Record<string, string> = { C: 'colour', S: 'slide', B: 'bw' };
+const type: Record<string, string> = { C: 'color', S: 'slide', B: 'bw' };
 
 const keeper: Record<string, string> = {
   O: 'Odile V.',
@@ -48,7 +48,7 @@ CineStill 800T|CineStill|C|800|3|17|2027-02|18/36|5|night,tungsten|T|1
 CineStill 50D|CineStill|C|50|1|16|2027-10||4|daylight,fine grain|O|1
 Fomapan 100 Classic|Foma|B|100|7|5.5|2028-08||3|cheap,landscape|B|0
 Lomography Color Negative 800|Lomography|C|800|2|12.5|2027-04|27/36|3|night,travel|T|0
-House Roll No. 7 (hand-rolled from a bulk tin nobody labelled, probably HP5)|House|B|400|1|0|2026-01|3/24|2|contrasty|B|0
+House Roll No. 7 (hand-rolled from a bulk tin nobody labeled, probably HP5)|House|B|400|1|0|2026-01|3/24|2|contrasty|B|0
 `;
 
 export const films: readonly Film[] = shelf

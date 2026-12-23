@@ -12,7 +12,7 @@ export const columns: readonly ColumnMeta[] = [
     options: named('Kodak', 'Ilford', 'Fujifilm', 'CineStill', 'Foma', 'Lomography', 'House') },
   { key: 'type', type: 'select', header: 'Type', width: 140, tier: 2, order: AZ,
     options: [
-      { id: 'colour', label: 'Colour negative', glyph: '●' },
+      { id: 'color', label: 'Color negative', glyph: '●' },
       { id: 'slide', label: 'Slide', glyph: '■' },
       { id: 'bw', label: 'Black & white', glyph: '○' },
     ] },
@@ -21,7 +21,7 @@ export const columns: readonly ColumnMeta[] = [
   { key: 'rolls', type: 'number', header: 'Rolls', width: 64, tier: 2,
     order: ['fewest first', 'most first'] },
   { key: 'paid', type: 'currency', header: 'Paid', width: 84, tier: 3,
-    order: ['cheapest first', 'dearest first'] },
+    order: ['cheapest first', 'most expensive first'] },
   { key: 'bestBefore', type: 'date', header: 'Best before', width: 148, tier: 2,
     order: ['soonest first', 'latest first'] },
   { key: 'onRoll', type: 'progress', header: 'On the roll', width: 136, tier: 3,
