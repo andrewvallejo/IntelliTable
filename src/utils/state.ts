@@ -1,0 +1,130 @@
+import { save, withDraft, withoutDraft, type SaveResult } from './drafts';
+import { visibleRows } from './view';
+import type { Drafts, Film, View } from '@/types/table';
+
+/** Where the drafts on screen came from, which the tray says out loud. */
+export type Origin = 'examples' | 'link' | 'own';
+
+export interface TableState {
+  films: readonly Film[];
+  drafts: Drafts;
+  view: View;
+  /** Rows on screen. It holds still after an edit until the view changes. */
+  order: string[];
+  history: Drafts[];
+  failed: SaveResult['failed'];
+  origin: Origin;
+  saving: boolean;
+  /** What the last save or discard has to say, until the next change. */
+  note: string;
+  discarded: Drafts | null;
+}
+
+export type Action =
+  | { type: 'commit'; row: string; col: string; input: string }
+  | { type: 'revert'; key: string }
+  | { type: 'discard' }
+  | { type: 'restore' }
+  | { type: 'forget' }
+  | { type: 'undo' }
+  | { type: 'saving' }
+  | { type: 'saved' }
+  | { type: 'view'; view: Partial<View> }
+  | { type: 'resort' }
+  | { type: 'load'; view: View; drafts: Drafts; origin: Origin };
+
+export function createState(
+  films: readonly Film[],
+  view: View,
+  drafts: Drafts,
+  origin: Origin,
+): TableState {
+  return {
+    films, drafts, view, origin,
+    order: visibleRows(films, drafts, view),
+    history: [], failed: {}, saving: false, note: '', discarded: null,
+  };
+}
+
+/** A draft change: remembered for undo, and the visitor's own from here on. */
+function change(state: TableState, drafts: Drafts): TableState {
+  if (drafts === state.drafts) return state;
+  return {
+    ...state,
+    drafts,
+    history: [...state.history.slice(-99), state.drafts],
+    origin: 'own',
+    note: '',
+    discarded: null,
+  };
+}
+
+export function reducer(state: TableState, action: Action): TableState {
+  switch (action.type) {
+    case 'commit': {
+      const film = state.films.find((f) => f.id === action.row);
+      return film ? change(state, withDraft(state.drafts, film, action.col, action.input)) : state;
+    }
+    case 'revert':
+      return change(state, withoutDraft(state.drafts, action.key));
+    case 'discard': {
+      const count = Object.keys(state.drafts).length;
+      if (!count) return state;
+      return {
+        ...change(state, {}),
+        discarded: state.drafts,
+        note: `Discarded ${count}.`,
+      };
+    }
+    case 'restore':
+      return state.discarded ? change(state, { ...state.discarded, ...state.drafts }) : state;
+    case 'forget':
+      return state.discarded ? { ...state, discarded: null, note: '' } : state;
+    case 'undo': {
+      const previous = state.history.at(-1);
+      if (!previous) return state;
+      return {
+        ...state,
+        drafts: previous,
+        history: state.history.slice(0, -1),
+        origin: 'own',
+        note: '',
+        discarded: null,
+      };
+    }
+    case 'saving':
+      return { ...state, saving: true, note: '', discarded: null };
+    case 'saved': {
+      const result = save(state.films, state.drafts);
+      const left = Object.keys(result.drafts).length;
+      return {
+        ...state,
+        films: result.films,
+        drafts: result.drafts,
+        failed: result.failed,
+        history: [],
+        saving: false,
+        origin: 'own',
+        note: `Saved ${result.saved.length}.${left ? ` ${left} still ${left === 1 ? 'needs' : 'need'} fixing.` : ''}`,
+      };
+    }
+    case 'view': {
+      const view = { ...state.view, ...action.view };
+      const reorder = 'sort' in action.view || 'filters' in action.view || 'q' in action.view;
+      return { ...state, view, order: reorder ? visibleRows(state.films, state.drafts, view) : state.order };
+    }
+    case 'resort':
+      return { ...state, order: visibleRows(state.films, state.drafts, state.view) };
+    case 'load':
+      return {
+        ...state,
+        view: action.view,
+        drafts: action.drafts,
+        origin: action.origin,
+        order: visibleRows(state.films, action.drafts, action.view),
+        history: [],
+        note: '',
+        discarded: null,
+      };
+  }
+}

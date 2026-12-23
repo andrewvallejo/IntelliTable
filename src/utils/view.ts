@@ -1,0 +1,115 @@
+import { columnByKey, columns } from '@/columns';
+import { codecs, splitTags } from './codecs';
+import { problemWith, seenText } from './drafts';
+import type { ColumnMeta } from '@/types/column';
+import type { Drafts, Film, Filter, Sort } from '@/types/table';
+
+export const labelOf = (column: ColumnMeta, id: string) =>
+  column.options?.find((o) => o.id === id)?.label ?? id;
+
+export const monthYear = (date: string) =>
+  new Date(date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** What a filter or the find box matches against. */
+const words = (column: ColumnMeta, text: string) =>
+  column.type === 'tags' ? splitTags(text).join(' ') : labelOf(column, text);
+
+export function matches(film: Film, filter: Filter, drafts: Drafts): boolean {
+  const column = columnByKey.get(filter.key);
+  if (!column) return true;
+  const value = seenText(film, filter.key, drafts);
+  if (filter.kind === 'contains') {
+    return words(column, value).toLowerCase().includes(filter.text.toLowerCase());
+  }
+  if (filter.kind === 'any') {
+    const have = column.type === 'tags' ? splitTags(value) : [value];
+    return filter.values.some((v) => have.includes(v));
+  }
+  if (value === '' || problemWith(film, filter.key, value)) return false;
+  const n = column.type === 'date' ? Date.parse(value) : Number(value);
+  const bound = (s: string) => (column.type === 'date' ? Date.parse(s) : Number(s));
+  return (
+    (filter.from === undefined || n >= bound(filter.from)) &&
+    (filter.to === undefined || n <= bound(filter.to))
+  );
+}
+
+/** Empty values sort last in both directions. */
+function compare(a: string, b: string, column: ColumnMeta, flip: number) {
+  if (a === b) return 0;
+  if (a === '') return 1;
+  if (b === '') return -1;
+  if (codecs[column.type].filterKind === 'range' && column.type !== 'date') {
+    const x = Number(a);
+    const y = Number(b);
+    if (Number.isNaN(x)) return 1;
+    if (Number.isNaN(y)) return -1;
+    return (x - y) * flip;
+  }
+  return words(column, a).localeCompare(words(column, b), 'en', { numeric: true }) * flip;
+}
+
+/** The ids of the rows to show, in order. */
+export function visibleRows(
+  films: readonly Film[],
+  drafts: Drafts,
+  view: { sort: Sort | null; filters: Filter[]; q: string },
+): string[] {
+  const q = view.q.trim().toLowerCase();
+  const rows = films.filter(
+    (film) =>
+      view.filters.every((f) => matches(film, f, drafts)) &&
+      (!q || seenText(film, 'stock', drafts).toLowerCase().includes(q)),
+  );
+  const column = view.sort && columnByKey.get(view.sort.key);
+  if (view.sort && column) {
+    const { key, dir } = view.sort;
+    rows.sort((a, b) =>
+      compare(seenText(a, key, drafts), seenText(b, key, drafts), column, dir === 'asc' ? 1 : -1),
+    );
+  }
+  return rows.map((f) => f.id);
+}
+
+export const nextSort = (sort: Sort | null, key: string): Sort | null =>
+  sort?.key !== key ? { key, dir: 'asc' } : sort.dir === 'asc' ? { key, dir: 'desc' } : null;
+
+const lower = (column: ColumnMeta) =>
+  column.header === 'ISO' ? 'ISO' : column.header.toLowerCase();
+
+const orList = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
+
+/** A filter as the words that go in the view sentence. */
+export function filterPhrase(filter: Filter): string {
+  const column = columnByKey.get(filter.key) ?? columns[0];
+  if (filter.kind === 'contains') return `${lower(column)} matching “${filter.text}”`;
+  if (filter.kind === 'any') {
+    if (column.type === 'boolean') {
+      return filter.values.length > 1
+        ? 'cold stored or not'
+        : filter.values[0] === '1' ? 'cold stored' : 'not cold stored';
+    }
+    const names = filter.values.map((v) => labelOf(column, v));
+    if (column.key === 'type') return orList(names.map((n) => n.toLowerCase()));
+    if (column.key === 'goodFor') return `good for ${orList(names)}`;
+    return orList(names);
+  }
+  const show = (v: string) =>
+    column.type === 'date' ? monthYear(v) : column.type === 'currency' ? `$${v}` : v;
+  const name = column.type === 'rating' ? 'rated' : lower(column);
+  const { from, to } = filter;
+  if (from !== undefined && to !== undefined) return `${name} ${show(from)} to ${show(to)}`;
+  if (from !== undefined) {
+    return column.type === 'date' ? `${name} ${show(from)} or later` : `${name} ${show(from)} and up`;
+  }
+  if (to !== undefined) {
+    return column.type === 'date' ? `${name} ${show(to)} or earlier` : `${name} up to ${show(to)}`;
+  }
+  return name;
+}
+
+export function sortPhrase(sort: Sort): string {
+  const column = columnByKey.get(sort.key)!;
+  return `${lower(column)}, ${column.order[sort.dir === 'asc' ? 0 : 1]}`;
+}

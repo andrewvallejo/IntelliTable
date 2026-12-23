@@ -1,10 +1,3 @@
-export type TableCell =
-  | string
-  | number
-  | boolean
-  | Date
-  | Array<string | number | boolean>;
-
 export type CellType =
   | 'text'
   | 'number'
@@ -18,4 +11,5 @@ export type CellType =
   | 'select'
   | 'avatar';
 
-export type CellProps = { cell: TableCell };
+/** A typed value as it is stored in a saved row. */
+export type TableCell = string | number | boolean | string[] | null;
