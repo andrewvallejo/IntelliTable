@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import styles from './ProgressCell.module.css';
 import type { CellProps } from '@/types/cell';
 
@@ -10,7 +11,7 @@ export default function ProgressCell({ cell }: CellProps) {
     <div className={styles.track} data-status={status}>
       <div
         className={styles.bar}
-        style={{ ['--w' as any]: `${value}%` }}
+        style={{ '--w': `${value}%` } as CSSProperties}
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}

@@ -1,6 +1,6 @@
 import type { CellType } from './cell';
 
-export interface ColumnMeta<K extends keyof any = string> {
+export interface ColumnMeta<K extends PropertyKey = string> {
   key: K;
   type: CellType;
   header?: string;
