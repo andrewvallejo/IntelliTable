@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="public/intellitable.svg" width="120" alt="IntelliTable logo" />
-</p>
-
 <h1 align="center">IntelliTable</h1>
 <p align="center"><em>Customizable, data-driven tables with modern layouts and flexible cells.</em></p>
 
@@ -18,7 +14,7 @@
 
 - **Flexible cell types**: text, number, boolean, rating, progress, tags, links
 - **Dual layouts**: traditional table view or responsive card list
-- **Reusable components**: extend IntelliCell to create new data types
+- **Reusable components**: add new data types by registering cell components in CellContent
 - **Built-in utilities**: type safety, validation, and mock data for fast prototyping
 - **Responsive design**: custom hooks for scrolling and media queries
 - **Scoped styling**: modular CSS for predictable, maintainable UI
