@@ -101,3 +101,26 @@ input[type='checkbox'] {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .relight *,
+  .relight *::before,
+  .relight {
+    transition:
+      background-color 200ms,
+      border-color 200ms,
+      color 200ms,
+      fill 200ms !important;
+  }
+
+  button:active:not(:disabled) {
+    scale: 0.98;
+  }
+
+  /* A full-width row answers with its background, not its size. */
+  li[data-row] > button:active {
+    scale: 1;
+    background: var(--sunk);
+    transition: background 80ms;
+  }
+}

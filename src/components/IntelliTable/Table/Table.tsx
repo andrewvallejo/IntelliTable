@@ -4,6 +4,7 @@ import Row from './Row/Row';
 import { cells } from '../IntelliCell/Cells';
 import { useTableApi } from '../context';
 import { cellKey, seenText } from '@/utils/drafts';
+import { useFlip } from '@/hooks/useFlip';
 import type { ColumnMeta } from '@/types/column';
 import type { Film } from '@/types/table';
 import styles from './Table.module.css';
@@ -20,6 +21,11 @@ export default function Table({ rows, columns, onMoveColumn }: {
   const { state, editing, setEditing, selected, select, commit, closeRow, dispatch, say } = useTableApi();
   const head = useRef<HTMLDivElement>(null);
   const width = GUTTER + columns.reduce((sum, c) => sum + c.width, 0);
+  const grid = useRef<HTMLDivElement>(null);
+  const order = columns.map((c) => c.key).join();
+  useFlip(grid, '[role="row"][data-row]', rows.map((f) => f.id).join(), 'y', 240);
+  useFlip(grid, '[role="gridcell"]:not([data-cell$=":stock"]), [role="columnheader"][data-col]:not([data-col="stock"])',
+    order, 'x', 220);
   const reachable = selected && (selected.row === null || rows.some((f) => f.id === selected.row));
   const current = reachable ? selected : { row: rows[0]?.id ?? null, col: columns[0].key };
   const body = useRef<HTMLDivElement>(null);
@@ -108,6 +114,7 @@ export default function Table({ rows, columns, onMoveColumn }: {
 
   return (
     <div
+      ref={grid}
       className={styles.table}
       role="grid"
       aria-label="The fridge"
