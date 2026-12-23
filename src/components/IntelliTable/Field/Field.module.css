@@ -1,0 +1,72 @@
+.field {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.label {
+  color: var(--muted);
+  font: 500 12px/16px var(--sans);
+}
+
+.value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: right;
+  cursor: text;
+}
+
+/* Room for the stroke under a value that wraps. */
+.wrap {
+  padding: 8px 4px 10px;
+}
+
+.wrap > span > span {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.value > span:has(> input) {
+  padding: 0 4px;
+}
+
+.value input {
+  text-align: right;
+}
+
+.readOnly {
+  cursor: not-allowed;
+}
+
+.message {
+  grid-column: 1 / -1;
+  margin: 0 0 8px;
+  padding: 3px 8px;
+  border-left: 1px solid var(--bad);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (max-width: 768px) {
+  .field {
+    min-height: 52px;
+  }
+
+  .value {
+    min-height: 51px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,81 @@
+.inspector {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  flex: none;
+  width: 340px;
+  height: calc(100dvh - 56px);
+  overflow: auto;
+  padding: 16px 24px 120px;
+  border-left: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.frame {
+  color: var(--faint);
+  font: 11px/16px var(--mono);
+}
+
+.close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+
+.heading {
+  margin: 4px 0 16px;
+  font: 600 32px/34px var(--condensed);
+  overflow-wrap: anywhere;
+}
+
+.heading:focus {
+  outline: 0;
+}
+
+.sub {
+  margin: 24px 0 8px;
+  color: var(--muted);
+  font: 500 12px/16px var(--sans);
+}
+
+.drafts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.drafts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.problem {
+  display: flex;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.drafts button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.drafts button:hover {
+  text-decoration: underline;
+}
