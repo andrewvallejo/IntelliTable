@@ -30,8 +30,8 @@ export default function Popover({ anchor, label, sheet, width = 240, onClose, ch
       const height = Math.min(ref.current.scrollHeight + 2, 420);
       const under = innerHeight - box.bottom - 12;
       const over = box.top - 12;
-      // Stays under its control unless there is clearly more room above.
-      const below = height <= under || under >= over;
+      // Stays under its control, scrolling if it must, unless there is hardly room.
+      const below = height <= under || under >= 240 || under >= over;
       const room = Math.min(420, below ? under : over);
       const top = below ? box.bottom + 4 : box.top - Math.min(height, room) - 4;
       setAt({ left: Math.max(8, Math.min(box.left, innerWidth - width - 8)), top, maxHeight: room });
