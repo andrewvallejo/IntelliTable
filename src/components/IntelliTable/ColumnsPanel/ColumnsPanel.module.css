@@ -1,0 +1,21 @@
+.line {
+  display: flex;
+  align-items: center;
+}
+
+.move {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+
+.move:hover:enabled {
+  background: var(--sunk);
+}
+
+.move:disabled {
+  color: var(--line);
+}

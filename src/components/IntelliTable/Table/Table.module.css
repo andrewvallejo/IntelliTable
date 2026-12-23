@@ -1,35 +1,48 @@
-/* ========== Table ========== */
 .table {
-  width: 100%;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  font-size: var(--font-sm);
-  border-radius: var(--radius-md);
-  border-collapse: separate;
-  border-spacing: 0;
+  min-width: 0;
+}
 
-  /* Todo: Move heading CSS into header file */
-  .tableHeader {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--color-bg);
+.table[data-overflow] {
+  --stock-edge: var(--line);
+}
 
-    &.isScrolled {
-      box-shadow: 0 2px 6px var(--color-header-shadow);
-    }
-  }
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: var(--strip);
+}
 
-  .tableHeading {
-    height: 2.5rem;
-    background: var(--color-bg);
-    white-space: nowrap;
-    padding-inline: var(--padding-inline);
-    border-bottom: 1px solid var(--color-border);
-  }
+.headRow {
+  display: flex;
+  height: 36px;
+}
 
-  .tableBody {
-    overflow-y: auto;
-    box-shadow: 3px 3px 9px var(--color-shadow);
-  }
+.gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  width: 44px;
+  background: var(--strip);
+}
+
+.body {
+  overflow-x: auto;
+  scroll-padding-left: 276px;
+}
+
+.nothing {
+  margin: 0;
+  padding: 32px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nothing button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
 }

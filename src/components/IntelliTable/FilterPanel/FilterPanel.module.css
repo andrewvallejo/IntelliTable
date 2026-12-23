@@ -1,0 +1,11 @@
+.range {
+  display: flex;
+  gap: 8px;
+}
+
+.bound {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}

@@ -1,31 +1,140 @@
-/* ========== Row ========== */
-.row,
-.rowAlt {
-  td {
-    cursor: default;
-    transition: background 0.2s ease;
-    background-color: var(--color-bg);
-  }
-}
-
-.rowAlt {
-  td {
-    background-color: var(--color-surface);
-  }
+.row {
+  display: flex;
+  height: 44px;
+  border-bottom: 1px solid var(--line);
+  transition: background 80ms;
 }
 
 .row:hover,
-.rowAlt:hover {
-  td {
-    background-color: var(--color-accent);
-  }
+.open {
+  --row-bg: var(--sunk);
+  background: var(--sunk);
 }
 
-/* mobile */
-@media (width <= 768px) {
-  .row,
-  .row td {
-    border-bottom: 1px solid #e5e7eb;
-    background-color: transparent !important;
-  }
+.gutter,
+.stock {
+  position: sticky;
+  z-index: 2;
+  background: var(--row-bg, var(--page));
+  transition: background 80ms;
+}
+
+.gutter {
+  left: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 44px;
+}
+
+.frame {
+  width: 28px;
+  height: 44px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: 11px/16px var(--mono);
+  text-align: left;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 12px;
+  outline: 0;
+  cursor: default;
+  scroll-margin-left: 276px;
+}
+
+.tier1 {
+  font: 600 15px/20px var(--sans);
+}
+
+.tier2 {
+  font-size: 14px;
+}
+
+.tier3 {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.cell.stock {
+  position: sticky;
+  left: 44px;
+}
+
+/* The edge only shows once something has scrolled under it. */
+.stock::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  content: '';
+  background: var(--stock-edge, transparent);
+}
+
+.selected:not(.editing) {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  border-radius: 4px;
+}
+
+.selected,
+.editing {
+  z-index: 3;
+}
+
+.stock.selected {
+  z-index: 4;
+}
+
+.readOnly {
+  cursor: not-allowed;
+}
+
+.flag {
+  position: absolute;
+  top: 15px;
+  right: -4px;
+  z-index: 1;
+}
+
+.stock .flag {
+  right: 0;
+}
+
+.message {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 5;
+  padding: 3px 8px;
+  border-left: 1px solid var(--bad);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: var(--sheet-shadow);
+  color: var(--ink);
+  font: 400 12px/16px var(--sans);
+  white-space: nowrap;
+}
+
+.above {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+
+.right .message {
+  right: 0;
+  left: auto;
 }
