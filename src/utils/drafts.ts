@@ -39,7 +39,8 @@ export function withoutDraft(drafts: Drafts, key: string): Drafts {
 
 export function problemWith(film: Film, col: string, draft: string): string | null {
   const column = columnByKey.get(col)!;
-  return codecs[column.type].validate(draft, column, film);
+  // Read-only values are facts, never drafts, so the edit rules don't apply.
+  return column.readOnly ? null : codecs[column.type].validate(draft, column, film);
 }
 
 function valueFrom(draft: string, col: string): Film[keyof Film] {

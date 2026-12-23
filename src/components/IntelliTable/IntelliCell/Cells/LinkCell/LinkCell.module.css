@@ -1,5 +1,15 @@
-/* ========== Link ========== */
-link {
-  /* TOOO: replace placeholder CSS */
-  color: red;
+.link {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  font-size: 10px;
 }

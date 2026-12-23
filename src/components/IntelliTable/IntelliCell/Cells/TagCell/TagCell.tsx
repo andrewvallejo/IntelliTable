@@ -1,23 +1,17 @@
+import { splitTags } from '@/utils/codecs';
+import type { ViewProps } from '../types';
 import styles from './TagCell.module.css';
-import type { CellProps } from '@/types/cell';
+import cells from '../Cells.module.css';
 
-export default function TagCell({ cell }: CellProps) {
-  const isArray = Array.isArray(cell);
-  const displayAsGrid = isArray && cell.length > 3;
-
+export default function TagCell({ text }: ViewProps) {
+  const tags = splitTags(text);
+  if (!tags.length) return <span className={cells.faint}>—</span>;
   return (
-    <div className={styles.flexWrap}>
-      {isArray ? (
-        <div className={displayAsGrid ? styles.tagGrid : styles.tagGroup}>
-          {cell.map((item, index) => (
-            <span key={index} className={styles.tag}>
-              {String(item)}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <span className={styles.tag}>{String(cell)}</span>
-      )}
-    </div>
+    <span className={styles.tags} title={tags.join(', ')}>
+      {tags.slice(0, 2).map((tag) => (
+        <span key={tag} className={styles.tag}>{tag}</span>
+      ))}
+      {tags.length > 2 && <span className={styles.more}>+{tags.length - 2}</span>}
+    </span>
   );
 }

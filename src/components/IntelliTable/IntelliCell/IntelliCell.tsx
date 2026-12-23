@@ -1,20 +1,74 @@
-import CellContents from './Cells/CellContent';
-import styles from './IntelliCell.module.css';
-import type { CellProps } from '@/types/cell';
+import { cells } from './Cells';
+import PencilMark from '../PencilMark/PencilMark';
+import { useTableApi, type Surface } from '../context';
+import { columns } from '@/columns';
+import { cellKey, savedText } from '@/utils/drafts';
+import { draftState } from '@/utils/draftState';
 import type { ColumnMeta } from '@/types/column';
+import type { Film } from '@/types/table';
+import styles from './IntelliCell.module.css';
 
 interface Props {
-  cellIndex: number;
-  cell: CellProps['cell'];
+  film: Film;
   column: ColumnMeta;
+  surface: Surface;
+  anchor: Element | null;
 }
 
-export default function IntelliCell({ cell, column }: Props) {
+/** One value wherever it shows: the saved print, the pencil over it, or its editor. */
+export default function IntelliCell({ film, column, surface, anchor }: Props) {
+  const { state, comparing, editing, setEditing, commit, select, moveFrom, phone } = useTableApi();
+  const entry = cells[column.type];
+  const { draft, problem } = draftState(state, film, column.key);
+  const showDraft = draft !== undefined && !comparing;
+  const text = showDraft ? draft : savedText(film, column.key);
+  const valid = !(showDraft && entry.validate(draft, column, film));
+
+  const isEditing = editing?.row === film.id && editing.col === column.key && editing.surface === surface;
+
+  if (isEditing && entry.Editor) {
+    const current = state.drafts[cellKey(film.id, column.key)] ?? savedText(film, column.key);
+    return (
+      <entry.Editor
+        key={cellKey(film.id, column.key)}
+        column={column}
+        film={film}
+        initial={current}
+        typed={editing.typed}
+        label={`${column.header} for ${film.stock}`}
+        anchor={phone ? null : anchor}
+        onCommit={(input, move) => {
+          if (input !== null) commit(film.id, column.key, input);
+          setEditing(null);
+          if (move && surface === 'grid') moveFrom(film.id, column.key, move);
+        }}
+        onCancel={() => {
+          setEditing(null);
+          if (surface === 'grid') select({ row: film.id, col: column.key }, true);
+        }}
+      />
+    );
+  }
+
+  const inPlace = !column.readOnly && !comparing && (column.type === 'boolean' || column.type === 'rating');
   return (
-    <td className={styles.cell} data-type={column?.type}>
-      <div className={styles.cellInner}>
-        <CellContents cell={cell} column={column} />
-      </div>
-    </td>
+    <span className={`${styles.value} ${problem && !comparing ? styles.flagged : ''}`}>
+      <entry.View
+        text={text}
+        valid={valid}
+        column={column}
+        film={film}
+        onSet={inPlace ? (value) => commit(film.id, column.key, value) : undefined}
+      />
+      {showDraft && <PencilMark row={film.id} column={columns.indexOf(column)} />}
+    </span>
+  );
+}
+
+export function ErrorFlag({ message }: { message: string }) {
+  return (
+    <span className={styles.flag} data-flag role="img" aria-label={message} title={message}>
+      !
+    </span>
   );
 }

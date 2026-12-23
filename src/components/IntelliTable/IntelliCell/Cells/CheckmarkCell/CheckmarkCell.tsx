@@ -1,54 +1,24 @@
+import type { ViewProps } from '../types';
 import styles from './CheckmarkCell.module.css';
 
-type Props = { cell: boolean };
-
-export default function CheckmarkCell({ cell }: Props) {
-  return (
-    <div
-      className={`${styles.iconWrapper} ${cell ? styles.true : styles.false}`}
-      role="img"
-      aria-label={cell ? 'True' : 'False'}
-    >
-      {cell ? <CheckIcon /> : <CrossIcon />}
-    </div>
+export default function CheckmarkCell({ text, column, film, onSet }: ViewProps) {
+  const on = text === '1';
+  const box = (
+    <span className={on ? styles.on : styles.off}>
+      {on && (
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M3 7.5 L6 10 L11 4" />
+        </svg>
+      )}
+    </span>
   );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      className={styles.icon}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M20 6L9 17l-5-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CrossIcon() {
-  return (
-    <svg
-      className={styles.icon}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M6 6l12 12M18 6L6 18"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
+  const label = `${column.header} for ${film.stock}: ${on ? 'yes' : 'no'}`;
+  return onSet ? (
+    <button type="button" role="checkbox" aria-checked={on} aria-label={label} tabIndex={-1}
+      className={styles.button} onClick={() => onSet(on ? '0' : '1')}>
+      {box}
+    </button>
+  ) : (
+    <span className={styles.button} role="img" aria-label={label}>{box}</span>
   );
 }

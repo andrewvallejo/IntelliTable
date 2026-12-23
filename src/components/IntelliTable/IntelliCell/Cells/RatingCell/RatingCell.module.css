@@ -1,0 +1,27 @@
+.dots {
+  display: flex;
+  height: 20px;
+}
+
+.hit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.dot,
+.full {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.full {
+  background: var(--ink);
+}

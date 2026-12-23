@@ -1,24 +1,16 @@
-import type { CSSProperties } from 'react';
+import type { ViewProps } from '../types';
 import styles from './ProgressCell.module.css';
-import type { CellProps } from '@/types/cell';
+import cells from '../Cells.module.css';
 
-export default function ProgressCell({ cell }: CellProps) {
-  const raw = typeof cell === 'number' ? cell : 0;
-  const value = Math.max(0, Math.min(100, Math.round(raw)));
-  const status = value >= 80 ? 'good' : value >= 40 ? 'warn' : 'poor';
-
+export default function ProgressCell({ text, valid, film }: ViewProps) {
+  if (text === '') return <span className={cells.faint}>—</span>;
+  if (!valid) return <span className={cells.mono}>{text}</span>;
   return (
-    <div className={styles.track} data-status={status}>
-      <div
-        className={styles.bar}
-        style={{ '--w': `${value}%` } as CSSProperties}
-        role="progressbar"
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <span className={styles.value}>{value}%</span>
-      </div>
-    </div>
+    <span className={styles.progress}>
+      <span>{text} of {film.rollTotal}</span>
+      <span className={styles.track}>
+        <span className={styles.bar} style={{ width: `${(Number(text) / film.rollTotal) * 100}%` }} />
+      </span>
+    </span>
   );
 }

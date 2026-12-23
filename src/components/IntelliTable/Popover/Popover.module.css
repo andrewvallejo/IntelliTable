@@ -1,0 +1,48 @@
+.popover,
+.sheet {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  max-height: min(420px, 70dvh);
+  overflow: auto;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--sheet-shadow);
+}
+
+.sheet {
+  left: 0;
+  right: 0;
+  bottom: var(--keyboard);
+  max-height: 70dvh;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 10px 10px 0 0;
+}
+
+.sheetHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+  background: var(--surface);
+}
+
+.sheetHead button {
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgb(0 0 0 / 0.3);
+}

@@ -1,0 +1,31 @@
+.mark,
+.strip,
+.dash {
+  flex: none;
+  fill: var(--mark);
+  mask-image: url('../../../assets/wax.png');
+  mask-size: 160px 10px;
+  mix-blend-mode: var(--wax-blend);
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  left: -5px;
+  top: calc(100% - 3px);
+  width: calc(100% + 10px);
+  min-width: 22px;
+  height: 10px;
+}
+
+.strip {
+  width: 28px;
+  height: 10px;
+  fill: var(--mark-on-strip);
+  mix-blend-mode: normal;
+}
+
+.dash {
+  width: 14px;
+  height: 14px;
+}

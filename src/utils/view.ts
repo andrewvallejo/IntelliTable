@@ -7,8 +7,12 @@ import type { Drafts, Film, Filter, Sort } from '@/types/table';
 export const labelOf = (column: ColumnMeta, id: string) =>
   column.options?.find((o) => o.id === id)?.label ?? id;
 
-export const monthYear = (date: string) =>
-  new Date(date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+export const monthYear = (date: string) => {
+  const d = new Date(date);
+  return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
 
 /** What a filter or the find box matches against. */
 const words = (column: ColumnMeta, text: string) =>
