@@ -1,0 +1,47 @@
+.help {
+  position: fixed;
+  top: 56px;
+  right: 48px;
+  z-index: 40;
+  width: 360px;
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  padding: 16px;
+  outline: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--sheet-shadow);
+  font-size: 13px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.head button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.help dl {
+  margin: 8px 0 0;
+}
+
+.help dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 0;
+}
+
+.help dt {
+  font: 12px/18px var(--mono);
+}
+
+.help dd {
+  margin: 0;
+  color: var(--muted);
+}

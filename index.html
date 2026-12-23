@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // The room is set before the first paint.
+      document.documentElement.dataset.room =
+        localStorage.getItem('intellitable.room') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'darkroom' : 'lightbox');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual" />
     <title>IntelliTable</title>
   </head>
   <body>

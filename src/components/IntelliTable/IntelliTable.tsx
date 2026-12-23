@@ -1,33 +1,250 @@
-// Table.tsx (IntelliTable)
-import Layout from './Layout/Layout';
-import type { ColumnMeta } from '@/types/column';
-import { lazy, Suspense } from 'react';
-import type { TableCell } from '@/types/cell';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Masthead from './Masthead/Masthead';
+import ViewSentence from './ViewSentence/ViewSentence';
+import Table from './Table/Table';
+import Tray from './Tray/Tray';
+import Inspector from './Inspector/Inspector';
+import PhoneList from './Phone/PhoneList';
+import Record from './Phone/Record';
+import Help from './Help/Help';
+import { TableContext, type Editing, type Move, type Selected, type TableApi } from './context';
+import { useTable } from '@/hooks/useTable';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { columnByKey } from '@/columns';
+import { cellKey, problemWith, withDraft } from '@/utils/drafts';
+import styles from './IntelliTable.module.css';
 
-const Table = lazy(() => import('./Table/Table'));
-const CardList = lazy(() => import('./CardList/CardList'));
+const typing = (node: EventTarget | null) =>
+  node instanceof HTMLElement && node.matches('input:not([type=checkbox]), textarea');
 
-export default function IntelliTable({
-  headers,
-  rows,
-  columns,
-}: {
-  headers: string[];
-  rows: TableCell[][];
-  columns: ColumnMeta[];
-}) {
-  const isMobile = useMediaQuery('(max-width: 768px)');
+export default function IntelliTable() {
+  const [state, dispatch] = useTable();
+  const phone = useMediaQuery('(max-width: 768px)');
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [selected, setSelected] = useState<Selected | null>(null);
+  const [held, setHeld] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [notice, setNotice] = useState<TableApi['notice']>(null);
+  const [live, setLive] = useState('');
+  const wantFocus = useRef(false);
+  const cameFrom = useRef<Selected | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const noticeTimer = useRef(0);
+
+  const byId = useMemo(() => new Map(state.films.map((f) => [f.id, f])), [state.films]);
+  const rows = state.order.map((id) => byId.get(id)!);
+  const columns = state.view.cols.map((k) => columnByKey.get(k)!);
+  const open = state.view.row ? byId.get(state.view.row) : undefined;
+  const comparing = held && Object.keys(state.drafts).length > 0;
+
+  const say = useCallback((text: string, key?: string) => {
+    setLive(text);
+    if (!key) return;
+    setNotice({ key, text });
+    clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 3000);
+  }, []);
+
+  const select = (next: Selected | null, focus = false) => {
+    wantFocus.current = focus;
+    setSelected(next && { ...next });
+    setNotice(null);
+  };
+
+  useEffect(() => {
+    if (!wantFocus.current || !selected) return;
+    wantFocus.current = false;
+    const query = selected.row
+      ? `[data-cell="${cellKey(selected.row, selected.col)}"]`
+      : `[data-col="${selected.col}"]`;
+    const node = document.querySelector<HTMLElement>(query);
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selected]);
+
+  const commit = (row: string, col: string, input: string) => {
+    const film = byId.get(row)!;
+    dispatch({ type: 'commit', row, col, input });
+    const draft = withDraft(state.drafts, film, col, input)[cellKey(row, col)];
+    const problem = draft === undefined ? null : problemWith(film, col, draft);
+    if (problem) say(problem);
+  };
+
+  const moveFrom = (row: string, col: string, move: Move) => {
+    const y = state.order.indexOf(row);
+    const x = state.view.cols.indexOf(col);
+    select(
+      {
+        row: move === 'down' ? (state.order[y + 1] ?? row) : row,
+        col: move === 'down' ? col : (state.view.cols[x + (move === 'right' ? 1 : -1)] ?? col),
+      },
+      true,
+    );
+  };
+
+  const openRow = (row: string) => {
+    cameFrom.current = { row, col: selected?.row === row ? selected.col : 'stock' };
+    dispatch({ type: 'view', view: { row } });
+  };
+  const closeRow = () => {
+    setEditing(null);
+    dispatch({ type: 'view', view: { row: null } });
+    if (!phone) select(cameFrom.current ?? (state.view.row ? { row: state.view.row, col: 'stock' } : null), true);
+  };
+
+  const moveColumn = (key: string, by: number) => {
+    const cols = [...state.view.cols];
+    const at = cols.indexOf(key);
+    const to = at + by;
+    if (at < 1 || to < 1 || to >= cols.length) return;
+    [cols[at], cols[to]] = [cols[to], cols[at]];
+    dispatch({ type: 'view', view: { cols } });
+    say(`${columnByKey.get(key)!.header}, column ${to + 1} of ${cols.length}`);
+  };
+
+  // Saving is pretend: a short wait, then the valid drafts become the print.
+  const save = () => {
+    if (!state.saving && Object.keys(state.drafts).length) dispatch({ type: 'saving' });
+  };
+  useEffect(() => {
+    if (!state.saving) return;
+    const timer = setTimeout(() => dispatch({ type: 'saved' }), 600);
+    return () => clearTimeout(timer);
+  }, [state.saving, dispatch]);
+
+  useEffect(() => {
+    if (state.note) setLive(state.note);
+  }, [state.note]);
+
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  const escape = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (e) => {
+      const mod = e.metaKey || e.ctrlKey;
+      const inInput = typing(e.target);
+      const stop = () => {
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      // Leaving the field commits it before the command runs.
+      const settle = () => inInput && (e.target as HTMLElement).blur();
+      if (mod && e.key.toLowerCase() === 's') {
+        stop();
+        settle();
+        // Let the commit land first.
+        return void setTimeout(() => dispatch({ type: 'saving' }));
+      }
+      if (mod && e.key === 'Enter' && selected?.row) {
+        stop();
+        settle();
+        return openRow(selected.row);
+      }
+      if (inInput) return;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        stop();
+        return dispatch({ type: 'undo' });
+      }
+      if (mod || e.altKey) return;
+      if (e.key === '\\') {
+        stop();
+        setHeld(true);
+      } else if (e.key === '/') {
+        stop();
+        search.current?.focus();
+      } else if (e.key === '?') {
+        stop();
+        setHelp((h) => !h);
+      }
+    };
+    escape.current = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (help) setHelp(false);
+      else if (state.view.row) closeRow();
+    };
+  });
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => keys.current(e);
+    const esc = (e: KeyboardEvent) => escape.current(e);
+    const up = (e: KeyboardEvent) => e.key === '\\' && setHeld(false);
+    const away = () => setHeld(false);
+    addEventListener('keydown', down, true);
+    addEventListener('keydown', esc);
+    addEventListener('keyup', up);
+    addEventListener('blur', away);
+    return () => {
+      removeEventListener('keydown', down, true);
+      removeEventListener('keydown', esc);
+      removeEventListener('keyup', up);
+      removeEventListener('blur', away);
+    };
+  }, []);
+
+  // How much of the window the phone keyboard covers.
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const measure = () =>
+      document.documentElement.style.setProperty(
+        '--keyboard',
+        `${Math.max(0, innerHeight - view.height - view.offsetTop)}px`,
+      );
+    view.addEventListener('resize', measure);
+    view.addEventListener('scroll', measure);
+    return () => {
+      view.removeEventListener('resize', measure);
+      view.removeEventListener('scroll', measure);
+    };
+  }, []);
+
+  const api: TableApi = {
+    state, dispatch, phone, comparing, editing, setEditing, selected, select,
+    commit, moveFrom, openRow, closeRow, notice, say,
+  };
+
+  const exampleDrafts = state.origin === 'examples' && Object.keys(state.drafts).length > 0;
 
   return (
-    <Layout>
-      <Suspense fallback={null}>
-        {isMobile ? (
-          <CardList headers={headers} rows={rows} columns={columns} />
-        ) : (
-          <Table headers={headers} rows={rows} columns={columns} />
-        )}
-      </Suspense>
-    </Layout>
+    <TableContext.Provider value={api}>
+      <Masthead onHelp={phone ? undefined : () => setHelp(!help)} />
+      <div className={`${styles.layout} ${open && !phone ? styles.inspecting : ''}`}>
+        <main className={styles.main}>
+          <h1 className={styles.title}>The fridge</h1>
+          <ViewSentence
+            onMoveColumn={moveColumn}
+            search={
+              <input ref={search} type="search" className={styles.find} placeholder="Find a stock"
+                aria-label="Find a stock" value={state.view.q}
+                onChange={(e) => dispatch({ type: 'view', view: { q: e.target.value } })} />
+            }
+          />
+          <p className={styles.demo}>
+            {exampleDrafts && (
+              <>
+                Three example edits are pencilled in to show the draft layer.{' '}
+                {phone ? 'Hold Compare' : <>Hold <kbd>\</kbd></>} to lift them, or{' '}
+                <button type="button" onClick={() => dispatch({ type: 'discard' })}>wipe them off</button>.{' '}
+              </>
+            )}
+            Demo: saves are pretend and last until you reload.
+          </p>
+          <div className={styles.rows}>
+            {phone ? (
+              <PhoneList rows={rows} />
+            ) : (
+              <Table rows={rows} columns={columns} onMoveColumn={moveColumn} />
+            )}
+          </div>
+        </main>
+        {open && !phone && <Inspector film={open} />}
+      </div>
+      {open && phone && <Record key={open.id} film={open} />}
+      <Tray
+        shownRows={new Set(state.order)}
+        onSave={save}
+        onHold={(next) => setHeld((h) => (next === 'toggle' ? !h : next))}
+      />
+      {help && <Help onClose={() => setHelp(false)} />}
+      <div className="sr-only" aria-live="polite" data-live>{live}</div>
+    </TableContext.Provider>
   );
 }
