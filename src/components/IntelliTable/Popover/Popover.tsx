@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useLeave } from '@/hooks/useLeave';
 import { reducedMotion } from '@/utils/motion';
 import styles from './Popover.module.css';
 
@@ -9,12 +10,14 @@ interface Props {
   /** A bottom sheet on the phone. */
   sheet?: boolean;
   width?: number;
+  /** As tall as its contents, where the window allows. */
+  tall?: boolean;
   onClose: (reason: 'outside' | 'escape') => void;
   children: ReactNode;
 }
 
 /** A loose sheet lying on top: under its control, or up from the bottom. */
-export default function Popover({ anchor, label, sheet, width = 240, onClose, children }: Props) {
+export default function Popover({ anchor, label, sheet, width = 240, tall, onClose, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   const [at, setAt] = useState<{ left: number; top: number; maxHeight?: number; transformOrigin?: string }>({ left: -9999, top: 0 });
@@ -28,12 +31,13 @@ export default function Popover({ anchor, label, sheet, width = 240, onClose, ch
     const place = () => {
       if (!anchor || !ref.current) return;
       const box = anchor.getBoundingClientRect();
-      const height = Math.min(ref.current.scrollHeight + 2, 420);
+      const cap = tall ? 640 : 420;
+      const height = Math.min(ref.current.scrollHeight + 2, cap);
       const under = innerHeight - box.bottom - 12;
       const over = box.top - 12;
       // Stays under its control, scrolling if it must, unless there is hardly room.
       const below = height <= under || under >= 240 || under >= over;
-      const room = Math.min(420, below ? under : over);
+      const room = Math.min(cap, below ? under : over);
       const top = below ? box.bottom + 4 : box.top - Math.min(height, room) - 4;
       const left = Math.max(8, Math.min(box.left, innerWidth - width - 8));
       // It grows from the corner nearest its control.
@@ -49,28 +53,10 @@ export default function Popover({ anchor, label, sheet, width = 240, onClose, ch
       removeEventListener('scroll', place, true);
       removeEventListener('resize', place);
     };
-  }, [anchor, sheet, width]);
+  }, [anchor, sheet, width, tall]);
 
-  // A copy stays for the 100ms it takes to fade back into its control.
-  useLayoutEffect(() => {
-    const node = ref.current;
-    return () => {
-      if (!node) return;
-      const copy = node.cloneNode(true) as HTMLElement;
-      queueMicrotask(() => {
-        if (node.isConnected) return;
-        copy.removeAttribute('role');
-        copy.removeAttribute('aria-label');
-        copy.setAttribute('aria-hidden', 'true');
-        copy.inert = true;
-        copy.querySelectorAll('[role]').forEach((n) => n.removeAttribute('role'));
-        document.body.append(copy);
-        const scale = reducedMotion() ? 1 : 0.96;
-        copy.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale }], { duration: 100, fill: 'forwards' })
-          .finished.finally(() => copy.remove());
-      });
-    };
-  }, []);
+  // It goes back into its control.
+  useLeave(ref, () => [{ opacity: 1, scale: 1 }, { opacity: 0, scale: reducedMotion() ? 1 : 0.96 }], 100);
 
   useEffect(() => {
     const outside = (e: PointerEvent) => {

@@ -1,6 +1,7 @@
 .line {
   display: grid;
   grid-template-columns: 88px 1fr 1fr;
+  white-space: nowrap;
   align-items: center;
   gap: 2px;
   padding-left: 8px;

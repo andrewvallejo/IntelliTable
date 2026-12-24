@@ -6,6 +6,7 @@ import SortPanel from '../SortPanel/SortPanel';
 import { useTableApi } from '../context';
 import { columnByKey, columns } from '@/columns';
 import { filterPhrase, sortPhrase, visibleRows } from '@/utils/view';
+import { writeSearch } from '@/utils/url';
 import list from '../IntelliCell/Cells/List.module.css';
 import styles from './ViewSentence.module.css';
 
@@ -49,11 +50,12 @@ export default function ViewSentence({ onMoveColumn, search }: {
     </span>,
   );
 
-  const count = narrowed ? `${order.length} of ${films.length}` : `${films.length} film stocks`;
+  const count = `${narrowed ? `${order.length} of ` : ''}${films.length} kinds of camera film`;
   const q = view.q.trim();
 
   const copy = () => {
-    navigator.clipboard.writeText(location.href).then(
+    // Built from what is on screen: the address bar may still be catching up.
+    navigator.clipboard.writeText(location.origin + location.pathname + writeSearch(view, drafts)).then(
       () => {
         setCopied('Link copied');
         say('Link copied');
@@ -120,7 +122,8 @@ export default function ViewSentence({ onMoveColumn, search }: {
         <Popover
           anchor={open.anchor}
           sheet={phone}
-          width={open.what === 'columns' ? 248 : open.what === 'sort' ? 340 : 240}
+          width={open.what === 'columns' ? 248 : open.what === 'sort' ? 400 : 240}
+          tall={open.what === 'sort'}
           label={
             open.what === 'columns' ? 'Columns'
               : open.what === 'add' ? 'Add filter'

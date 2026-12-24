@@ -2,7 +2,9 @@ import { useEffect, useReducer } from 'react';
 import { films } from '@/assets/films';
 import { createState, reducer, type Origin } from '@/utils/state';
 import { readSearch, writeSearch } from '@/utils/url';
-import { alreadyDrawn } from '@/components/IntelliTable/PencilMark/drawn';
+import { alreadyDrawn, introduce } from '@/components/IntelliTable/PencilMark/drawn';
+import { dropAddress, flushAddress, writeAddress } from '@/utils/address';
+import { recall, remember } from '@/utils/storage';
 import type { Drafts } from '@/types/table';
 
 const SEEDED = 'intellitable.seeded';
@@ -12,7 +14,15 @@ const examples: Drafts = { '02:rolls': '6', '05:onRoll': '36', '10:rating': '4' 
 const ours = () => history.state as { origin?: Origin; opened?: boolean } | null;
 
 /** Opening a row is one step, so Back closes it. */
-export const stepIn = (origin: Origin) => history.pushState({ origin, opened: true }, '');
+export function stepIn(origin: Origin) {
+  // The entry being left has to say what is on screen now.
+  flushAddress();
+  try {
+    history.pushState({ origin, opened: true }, '');
+  } catch {
+    // Refused: the row still opens, and its close button doesn't go back.
+  }
+}
 
 /** True when the open row has its own step to go back over. */
 export const canStepOut = () => ours()?.opened === true;
@@ -26,8 +36,9 @@ function boot() {
     const origin = ours()?.origin ?? (Object.keys(drafts).length ? 'link' : 'own');
     return createState(films, view, drafts, origin);
   }
-  if (sessionStorage.getItem(SEEDED)) return createState(films, view, drafts, 'own');
-  sessionStorage.setItem(SEEDED, '1');
+  if (recall('sessionStorage', SEEDED)) return createState(films, view, drafts, 'own');
+  remember('sessionStorage', SEEDED, '1');
+  introduce(Object.keys(examples));
   return createState(films, view, examples, 'examples');
 }
 
@@ -38,14 +49,16 @@ export function useTable() {
   const { view, drafts, origin, films: saved } = state;
 
   useEffect(() => {
-    history.replaceState({ origin, opened: ours()?.opened }, '', location.pathname + writeSearch(view, drafts));
+    writeAddress(origin, location.pathname + writeSearch(view, drafts));
   }, [view, drafts, origin]);
 
   // Each step's link carries its own old copy of the drafts, so only the open
   // row is taken from it. The drafts on screen stay, and get written back.
   useEffect(() => {
-    const step = () =>
+    const step = () => {
+      dropAddress();
       dispatch({ type: 'view', view: { row: readSearch(location.search, saved).view.row } });
+    };
     addEventListener('popstate', step);
     return () => removeEventListener('popstate', step);
   }, [saved]);
