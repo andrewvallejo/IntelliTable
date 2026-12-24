@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { introDone, introPlace, wipe } from './drawn';
 import styles from './PencilMark.module.css';
 
 /** Four filled strokes: heavy where the pencil lands, lighter as it leaves. */
@@ -14,38 +16,74 @@ const dash =
 /** Slides the wax grain along, so no two marks share a pattern. */
 const grain = (seed: number) => ({ maskPosition: `-${(seed * 37) % 150}px 0` });
 
+let fontsIn = false;
+
+/**
+ * How a new stroke arrives. One made by hand draws at once. An example waits
+ * for the type to be there, then for its turn.
+ */
+function useArrival(id: string | undefined, fresh: boolean | undefined, lead: number) {
+  const [place] = useState(() => (id === undefined ? undefined : introPlace(id)));
+  const [on, setOn] = useState(fresh);
+  const [ready, setReady] = useState(fontsIn);
+
+  useEffect(() => {
+    if (place === undefined || ready) return;
+    document.fonts.ready.then(() => {
+      fontsIn = true;
+      setReady(true);
+    });
+  }, [place, ready]);
+
+  const intro = place !== undefined && on;
+  return {
+    className: !on ? '' : !intro ? styles.draw : ready ? styles.intro : styles.unseen,
+    style: intro && ready ? { animationDelay: `${600 + place * 140 - lead}ms` } : undefined,
+    onAnimationEnd: () => {
+      setOn(false);
+      if (id !== undefined && intro) introDone(id);
+    },
+  };
+}
+
+/** Wipes a stroke away, left to right, when its draft has gone. */
+function useWipe(leaving: boolean | undefined) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!leaving || !node) return;
+    wipe(node);
+    return () => node.getAnimations().forEach((a) => a.cancel());
+  }, [leaving]);
+  return ref;
+}
+
 /** One grease-pencil stroke. The same seed always draws the same stroke. */
-export default function PencilMark({ row, column, onStrip, draw, onDrawn, lifted, leaving }: {
+export default function PencilMark({ row, column, id, onStrip, draw, lifted, leaving }: {
   row: string;
   column: number;
+  /** The cell it marks, when it can be one of the examples. */
+  id?: string;
   onStrip?: boolean;
   /** Draw it on from the left. */
   draw?: boolean;
-  onDrawn?: () => void;
   lifted?: boolean;
   leaving?: boolean;
 }) {
   const seed = Number(row) * 7 + column * 3;
   const variant = seed % 4;
+  const arrival = useArrival(id, draw, 0);
+  const ref = useWipe(leaving);
   return (
     <svg
-      className={[
-        onStrip ? styles.strip : styles.mark,
-        draw ? styles.draw : '',
-        lifted ? styles.lifted : '',
-        leaving ? styles.leaving : '',
-      ].join(' ')}
+      ref={ref}
+      className={[onStrip ? styles.strip : styles.mark, arrival.className, lifted ? styles.lifted : ''].join(' ')}
       data-mark
-      onAnimationEnd={onDrawn}
       data-variant={'abcd'[variant]}
       viewBox="0 0 100 10"
       preserveAspectRatio="none"
-      style={{
-        rotate: `${tilts[Math.floor(seed / 4) % 4]}deg`,
-        // The three examples draw one after another.
-        animationDelay: draw ? `${['02', '05', '10'].indexOf(row) * 60}ms` : undefined,
-        ...grain(seed),
-      }}
+      style={{ rotate: `${tilts[Math.floor(seed / 4) % 4]}deg`, ...arrival.style, ...grain(seed) }}
+      onAnimationEnd={arrival.onAnimationEnd}
       aria-hidden="true"
     >
       <path d={strokes[variant]} />
@@ -54,9 +92,20 @@ export default function PencilMark({ row, column, onStrip, draw, onDrawn, lifted
 }
 
 /** The slanted dash beside the frame number of a row with drafts. */
-export function PencilDash({ row, lifted }: { row: string; lifted?: boolean }) {
+export function PencilDash({ row, lifted, leaving }: { row: string; lifted?: boolean; leaving?: boolean }) {
+  // An example's dash comes just before its mark.
+  const arrival = useArrival(row, introPlace(row) !== undefined, 80);
+  const ref = useWipe(leaving);
   return (
-    <svg className={`${styles.dash} ${lifted ? styles.lifted : ''}`} data-dash viewBox="0 0 14 14" style={grain(Number(row))} aria-hidden="true">
+    <svg
+      ref={ref}
+      className={[styles.dash, arrival.className, lifted ? styles.lifted : ''].join(' ')}
+      data-dash
+      viewBox="0 0 14 14"
+      style={{ ...arrival.style, ...grain(Number(row)) }}
+      onAnimationEnd={arrival.onAnimationEnd}
+      aria-hidden="true"
+    >
       <path d={dash} />
     </svg>
   );

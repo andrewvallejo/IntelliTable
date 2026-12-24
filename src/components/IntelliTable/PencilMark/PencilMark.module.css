@@ -36,8 +36,9 @@
   opacity: 0;
 }
 
-.leaving {
-  opacity: 0;
+/* An example, before the type has arrived. */
+.unseen {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -46,12 +47,17 @@
     transition: opacity 100ms;
   }
 
-  .mark.leaving {
-    transition-duration: 240ms;
+  .draw,
+  .intro {
+    animation: draw 180ms cubic-bezier(0.2, 0, 0, 1) backwards;
   }
 
-  .draw {
-    animation: draw 180ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  .intro {
+    animation-duration: 320ms;
+  }
+
+  .dash.intro {
+    animation-duration: 80ms;
   }
 
   @keyframes draw {

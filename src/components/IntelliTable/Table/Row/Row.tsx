@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import IntelliCell, { ErrorFlag } from '../../IntelliCell/IntelliCell';
 import CellMessage from './CellMessage';
-import { PencilDash } from '../../PencilMark/PencilMark';
+import { DraftDash } from '../../PencilMark/DraftMark';
 import { cells } from '../../IntelliCell/Cells';
 import { useTableApi } from '../../context';
 import { cellKey, seenText } from '@/utils/drafts';
@@ -33,7 +33,7 @@ export default function Row({ film, columns, width, tabCol, selectedCol, editing
           onClick={() => openRow(film.id)}>
           {film.id}
         </button>
-        {drafted && <PencilDash row={film.id} lifted={comparing} />}
+        <DraftDash row={film.id} present={drafted} lifted={comparing} />
       </span>
       {columns.map((column, i) => (
         <Cell

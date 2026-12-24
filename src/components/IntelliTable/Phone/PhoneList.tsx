@@ -1,6 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import DraftMark from '../PencilMark/DraftMark';
-import { PencilDash } from '../PencilMark/PencilMark';
+import DraftMark, { DraftDash } from '../PencilMark/DraftMark';
 import { ErrorFlag } from '../IntelliCell/IntelliCell';
 import { useTableApi } from '../context';
 import { useFlip } from '@/hooks/useFlip';
@@ -49,11 +48,9 @@ export default function PhoneList({ rows }: { rows: Film[] }) {
         return (
           <li key={film.id} data-row={film.id}>
             <button type="button" className={styles.row} onClick={() => openRow(film.id)}>
-              {changed.length > 0 && (
-                <span className={styles.margin}>
-                  <PencilDash row={film.id} lifted={comparing} />
-                </span>
-              )}
+              <span className={styles.margin}>
+                <DraftDash row={film.id} present={changed.length > 0} lifted={comparing} />
+              </span>
               <span className={styles.line}>
                 <span className={styles.clip}>{piece('stock', <span className={styles.name}>{see('stock')}</span>)}</span>
                 <span className={styles.rolls}>{piece('rolls', `×${see('rolls')}`)}</span>

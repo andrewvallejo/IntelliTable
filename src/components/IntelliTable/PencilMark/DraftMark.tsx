@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import PencilMark from './PencilMark';
-import { isFresh, settle } from './drawn';
+import PencilMark, { PencilDash } from './PencilMark';
+import { introPlace, isFresh, settle } from './drawn';
 import { usePresence } from '@/hooks/usePresence';
 import { reducedMotion } from '@/utils/motion';
+
+// Long enough for the last of a staggered wipe.
+const useStay = (present: boolean) => usePresence(present || undefined, reducedMotion() ? 0 : 560);
 
 interface Props {
   /** The cell this mark belongs to, `row:column`. */
@@ -15,13 +18,19 @@ interface Props {
 
 /** A mark's life: drawn on when you make it, wiped off when the draft goes. */
 export default function DraftMark({ id, present, column, lifted }: Props) {
-  const { shown, leaving } = usePresence(present || undefined, reducedMotion() ? 0 : 240);
+  const { shown, leaving } = useStay(present);
   return shown ? <Life id={id} column={column} lifted={lifted} leaving={leaving} /> : null;
 }
 
 function Life({ id, column, lifted, leaving }: Omit<Props, 'present'> & { leaving: boolean }) {
-  const [draw, setDraw] = useState(() => isFresh(id));
+  const [draw] = useState(() => isFresh(id) || introPlace(id) !== undefined);
   useEffect(() => settle(id), [id]);
-  const row = id.split(':')[0];
-  return <PencilMark row={row} column={column} draw={draw} onDrawn={() => setDraw(false)} lifted={lifted} leaving={leaving} />;
+  return (
+    <PencilMark id={id} row={id.split(':')[0]} column={column} draw={draw} lifted={lifted} leaving={leaving} />
+  );
+}
+
+export function DraftDash({ row, present, lifted }: { row: string; present: boolean; lifted?: boolean }) {
+  const { shown, leaving } = useStay(present);
+  return shown ? <PencilDash row={row} lifted={lifted} leaving={leaving} /> : null;
 }
