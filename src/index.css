@@ -24,6 +24,8 @@
   color-scheme: light;
   scroll-padding: 40px 0 120px;
   background: var(--page);
+  /* Android flashes teal under a tap unless told otherwise. */
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 :root[data-room='darkroom'] {
