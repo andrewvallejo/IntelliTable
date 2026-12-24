@@ -32,9 +32,11 @@
   white-space: normal;
 }
 
-.token:hover,
-.link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .token:hover,
+  .link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* 25 by 24 to hit, drawn as small as the text around it. */
@@ -44,8 +46,10 @@
   color: var(--faint);
 }
 
-.remove:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .remove:hover {
+    color: var(--ink);
+  }
 }
 
 .link {
@@ -92,8 +96,10 @@
   white-space: nowrap;
 }
 
-.tool:hover {
-  background: var(--sunk);
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--sunk);
+  }
 }
 
 @media (max-width: 768px) {

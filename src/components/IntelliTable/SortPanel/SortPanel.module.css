@@ -23,8 +23,10 @@
   text-align: left;
 }
 
-.way:hover {
-  background: var(--sunk);
+@media (hover: hover) {
+  .way:hover {
+    background: var(--sunk);
+  }
 }
 
 .on {

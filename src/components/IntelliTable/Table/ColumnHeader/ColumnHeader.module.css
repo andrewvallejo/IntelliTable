@@ -70,8 +70,10 @@
   font: 400 13px var(--sans);
 }
 
-.item:hover:enabled {
-  background: var(--sunk);
+@media (hover: hover) {
+  .item:hover:enabled {
+    background: var(--sunk);
+  }
 }
 
 .item:disabled {

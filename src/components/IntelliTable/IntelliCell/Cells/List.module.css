@@ -16,9 +16,14 @@
   text-align: left;
 }
 
-.option:hover,
 .activeOption {
   background: var(--sunk);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--sunk);
+  }
 }
 
 .option svg,

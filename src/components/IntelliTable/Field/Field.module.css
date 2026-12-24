@@ -67,8 +67,10 @@
   text-decoration: none;
 }
 
-.visit:hover {
-  background: var(--sunk);
+@media (hover: hover) {
+  .visit:hover {
+    background: var(--sunk);
+  }
 }
 
 .message {

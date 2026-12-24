@@ -5,10 +5,16 @@
   transition: background 80ms;
 }
 
-.row:hover,
 .open {
   --row-bg: var(--sunk);
   background: var(--sunk);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    --row-bg: var(--sunk);
+    background: var(--sunk);
+  }
 }
 
 .gutter,
