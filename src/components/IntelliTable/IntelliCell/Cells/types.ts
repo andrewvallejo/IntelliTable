@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import type { ColumnMeta } from '@/types/column';
 import type { Film } from '@/types/table';
 import type { Codec } from '@/utils/codecs';
-import type { Move } from '../../context';
+import type { Move, Surface } from '../../context';
 
 export interface ViewProps {
   /** Canonical text of the value on show, or what was typed if unreadable. */
@@ -10,6 +10,7 @@ export interface ViewProps {
   valid: boolean;
   column: ColumnMeta;
   film: Film;
+  surface: Surface;
   /** Present where the value can be set in place (boolean and rating). */
   onSet?: (text: string) => void;
 }
@@ -17,6 +18,7 @@ export interface ViewProps {
 export interface EditorProps {
   column: ColumnMeta;
   film: Film;
+  surface: Surface;
   initial: string;
   /** The keystroke that started the edit. */
   typed?: string;

@@ -33,6 +33,7 @@ export default function IntelliCell({ film, column, surface, anchor }: Props) {
         key={cellKey(film.id, column.key)}
         column={column}
         film={film}
+        surface={surface}
         initial={current}
         typed={editing.typed}
         label={`${column.header} for ${film.stock}`}
@@ -60,13 +61,14 @@ export default function IntelliCell({ film, column, surface, anchor }: Props) {
       ].join(' ')}
     >
       <span className={styles.content}>
-      <entry.View
-        text={text}
-        valid={valid}
-        column={column}
-        film={film}
-        onSet={inPlace ? (value) => commit(film.id, column.key, value) : undefined}
-      />
+        <entry.View
+          text={text}
+          valid={valid}
+          column={column}
+          film={film}
+          surface={surface}
+          onSet={inPlace ? (value) => commit(film.id, column.key, value) : undefined}
+        />
       </span>
       <DraftMark
         id={cellKey(film.id, column.key)}

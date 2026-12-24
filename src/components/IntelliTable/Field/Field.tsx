@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import IntelliCell, { ErrorFlag } from '../IntelliCell/IntelliCell';
 import { cells } from '../IntelliCell/Cells';
+import OutArrow from '../IntelliCell/Cells/LinkCell/OutArrow';
 import { useTableApi } from '../context';
-import { cellKey, seenText } from '@/utils/drafts';
+import { cellKey, savedText, seenText } from '@/utils/drafts';
 import { draftState } from '@/utils/draftState';
-import { plain } from '@/utils/view';
+import { plain, siteName } from '@/utils/view';
 import type { ColumnMeta } from '@/types/column';
 import type { Film } from '@/types/table';
 import styles from './Field.module.css';
@@ -23,6 +24,10 @@ export default function Field({ film, column, heading }: {
   const active = editing?.surface === 'field' && editing.row === film.id && editing.col === column.key;
   const inPlace = column.type === 'boolean' || column.type === 'rating';
   const shownProblem = comparing || active ? null : problem;
+  const address =
+    column.type !== 'link' || active || shownProblem ? ''
+    : comparing ? savedText(film, column.key)
+    : seenText(film, column.key, state.drafts);
 
   useEffect(() => {
     if (!active || !phone) return;
@@ -68,6 +73,12 @@ export default function Field({ film, column, heading }: {
         <IntelliCell film={film} column={column} surface="field" anchor={node} />
         {shownProblem && <ErrorFlag message={shownProblem} />}
       </div>
+      {address && (
+        <a className={styles.visit} href={address} target="_blank" rel="noreferrer"
+          aria-label={`Open ${siteName(address)}`}>
+          <OutArrow size={11} />
+        </a>
+      )}
       {(shownProblem || notice?.key === key) && !active && (
         <p className={styles.message}>{notice?.key === key ? notice.text : shownProblem}</p>
       )}

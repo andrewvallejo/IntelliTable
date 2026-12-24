@@ -39,6 +39,14 @@ export const monthYear = (date: string) => {
   return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
 
+export const siteName = (address: string) => new URL(address).hostname.replace(/^www\./, '');
+
+/** What was searched for, cut where it stops being readable. */
+export const quoted = (text: string) => {
+  const letters = [...text];
+  return `“${letters.length > 40 ? `${letters.slice(0, 40).join('')}…` : text}”`;
+};
+
 /** What a filter or the find box matches against. */
 const words = (column: ColumnMeta, text: string) =>
   column.type === 'tags' ? splitTags(text).join(' ') : labelOf(column, text);
