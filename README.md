@@ -1,6 +1,17 @@
 <h1 align="center">IntelliTable</h1>
 <p align="center"><em>Columns are configured, not hand-coded. Edits are drafts until you save them. Every view has a link.</em></p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/CSS_Modules-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
+</p>
+
+<!-- Picture goes here. -->
+
+---
+
 ## Add a column
 
 One line in [`src/columns.ts`](src/columns.ts), for a field that the rows already have:
@@ -8,6 +19,8 @@ One line in [`src/columns.ts`](src/columns.ts), for a field that the rows alread
 ```ts
 { key: 'rolls', type: 'number', header: 'Rolls', width: 64, tier: 2, order: ['fewest first', 'most first'] },
 ```
+
+---
 
 ## Add a cell type
 
@@ -21,11 +34,15 @@ number: { View: NumberCell, Editor: TextEditor, ...codecs.number },
 
 That is `{ View, Editor, parse, format, validate, filterKind, align }`. The last five have no UI in them.
 
+---
+
 ## Drafts stay apart from saved data
 
 Saved rows are never changed by an edit. Drafts are a separate map of `row:column` to text,
 and what you see is saved plus drafts. Saving applies only what was there when you pressed
 Save. An invalid value stays a draft with its reason, and undo is a snapshot of the map.
+
+---
 
 ## The link is the view
 
@@ -34,6 +51,8 @@ Sort, filters, find, columns, the open row, and unsaved drafts are all in the ad
 ```
 ?sort=rolls.desc&f=type.in.slide~bw;iso.gte.400&q=port&row=07&d=07.rolls:6;12.rating:4
 ```
+
+---
 
 ## Keyboard
 
