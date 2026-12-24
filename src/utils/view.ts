@@ -9,6 +9,17 @@ export const labelOf = (column: ColumnMeta, id: string) =>
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
+/** Reads 2027-03, 3/2027 and Mar 2027. Not every browser has a month picker. */
+export function readMonth(text: string): string | undefined {
+  const [, first, last] = text.trim().match(/^(\d{4}|\d{1,2}|[a-z]{3,9})[-/. ]+(\d{4}|\d{1,2})$/i) ?? [];
+  if (!first) return undefined;
+  const [month, year] = first.length === 4 && /\d/.test(first) ? [last, first] : [first, last];
+  const at = /\d/.test(month)
+    ? Number(month)
+    : months.findIndex((m) => month.toLowerCase().startsWith(m.toLowerCase())) + 1;
+  return year.length === 4 && at >= 1 && at <= 12 ? `${year}-${String(at).padStart(2, '0')}-01` : undefined;
+}
+
 export const monthYear = (date: string) => {
   const d = new Date(date);
   return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
@@ -30,11 +41,11 @@ export function matches(film: Film, filter: Filter, drafts: Drafts): boolean {
     return filter.values.some((v) => have.includes(v));
   }
   if (value === '' || problemWith(film, filter.key, value)) return false;
-  const n = column.type === 'date' ? Date.parse(value) : Number(value);
-  const bound = (s: string) => (column.type === 'date' ? Date.parse(s) : Number(s));
+  // Dates are compared by month, as the sentence says them: "to Mar 2027" is all of March.
+  const at = (s: string) => (column.type === 'date' ? Date.parse(s.slice(0, 7)) : Number(s));
   return (
-    (filter.from === undefined || n >= bound(filter.from)) &&
-    (filter.to === undefined || n <= bound(filter.to))
+    (filter.from === undefined || at(value) >= at(filter.from)) &&
+    (filter.to === undefined || at(value) <= at(filter.to))
   );
 }
 

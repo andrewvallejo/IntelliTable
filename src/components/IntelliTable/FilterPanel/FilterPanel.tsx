@@ -3,6 +3,7 @@ import { useTableApi } from '../context';
 import { cells } from '../IntelliCell/Cells';
 import { films } from '@/assets/films';
 import { readNumber } from '@/utils/codecs';
+import { readMonth } from '@/utils/view';
 import type { ColumnMeta } from '@/types/column';
 import type { Filter } from '@/types/table';
 import list from '../IntelliCell/Cells/List.module.css';
@@ -65,7 +66,7 @@ function Range({ column, filter, set }: {
   const [to, setTo] = useState(show(filter?.to));
 
   const read = (s: string) => {
-    if (date) return /^\d{4}-\d{2}$/.test(s) ? `${s}-01` : undefined;
+    if (date) return readMonth(s);
     const n = readNumber(s);
     return n === null ? undefined : String(n);
   };
@@ -81,6 +82,7 @@ function Range({ column, filter, set }: {
     <label className={styles.bound}>
       {label}
       <input className={list.filter} type={date ? 'month' : 'text'} inputMode={date ? undefined : 'decimal'}
+        placeholder={date ? 'Mar 2027' : undefined}
         autoFocus={first} aria-label={`${column.header} ${label.toLowerCase()}`} value={value}
         onChange={(e) => change(e.target.value)} />
     </label>
