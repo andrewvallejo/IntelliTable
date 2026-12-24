@@ -118,8 +118,12 @@ export const codecs: Record<CellType, Codec> = {
     align: 'left',
   },
   tags: {
-    parse: (input) =>
-      [...new Set(input.split('~').map((t) => t.trim()).filter(Boolean))].join('~'),
+    // Saved tags keep their order, so taking one off and putting it back changes nothing.
+    parse: (input, column, film) => {
+      const tags = new Set(input.split('~').map((t) => t.trim()).filter(Boolean));
+      const saved = splitTags(codecs.tags.format(film[column.key])).filter((t) => tags.has(t));
+      return [...new Set([...saved, ...tags])].join('~');
+    },
     format: (v) => (Array.isArray(v) ? v.join('~') : ''),
     validate: (d) => {
       const tags = splitTags(d);
