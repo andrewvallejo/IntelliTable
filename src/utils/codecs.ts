@@ -8,6 +8,8 @@ export interface Codec {
   parse: (input: string, column: ColumnMeta, film: Film) => string;
   /** A saved value as canonical draft text. */
   format: (value: TableCell) => string;
+  /** A valid draft as the value to save. */
+  value: (draft: string) => TableCell;
   /** Why this draft can't be saved, in words, or null. */
   validate: (draft: string, column: ColumnMeta, film: Film) => string | null;
   filterKind: 'contains' | 'any' | 'range';
@@ -35,6 +37,7 @@ const numberText = (input: string) => {
 const text: Codec = {
   parse: (input) => input.trim(),
   format: asText,
+  value: (d) => d,
   validate: (d) =>
     d.length >= 1 && d.length <= 80 ? null : `Needs 1 to 80 characters. This has ${d.length}.`,
   filterKind: 'contains',
@@ -50,6 +53,7 @@ const oneOf = (filterKind: Codec['filterKind']): Codec => ({
     return hit ? hit.id : input.trim();
   },
   format: asText,
+  value: (d) => d,
   validate: (d, column) =>
     column.options?.some((o) => o.id === d) ? null : 'Pick one of the options.',
   filterKind,
@@ -75,6 +79,7 @@ export const codecs: Record<CellType, Codec> = {
   number: {
     parse: numberText,
     format: asText,
+    value: Number,
     validate: (d) => whole(d, 99),
     filterKind: 'range',
     align: 'right',
@@ -87,6 +92,7 @@ export const codecs: Record<CellType, Codec> = {
       return Math.abs(n * 100 - Math.round(n * 100)) < 1e-9 ? n.toFixed(2) : String(n);
     },
     format: (v) => Number(v).toFixed(2),
+    value: Number,
     validate: (d) =>
       /^\d+(\.\d{1,2})?$/.test(d) && Number(d) <= 200
         ? null
@@ -97,6 +103,7 @@ export const codecs: Record<CellType, Codec> = {
   boolean: {
     parse: (input) => input.trim(),
     format: (v) => (v ? '1' : '0'),
+    value: (d) => d === '1',
     validate: (d) => (d === '1' || d === '0' ? null : 'Yes or no only.'),
     filterKind: 'any',
     align: 'left',
@@ -104,6 +111,7 @@ export const codecs: Record<CellType, Codec> = {
   date: {
     parse: (input) => input.trim(),
     format: asText,
+    value: (d) => d,
     validate: (d) => {
       const real =
         /^\d{4}-\d{2}-\d{2}$/.test(d) &&
@@ -125,6 +133,7 @@ export const codecs: Record<CellType, Codec> = {
       return [...new Set([...saved, ...tags])].join('~');
     },
     format: (v) => (Array.isArray(v) ? v.join('~') : ''),
+    value: splitTags,
     validate: (d) => {
       const tags = splitTags(d);
       return tags.length <= 4 && tags.every((t) => t.length <= 16)
@@ -137,6 +146,7 @@ export const codecs: Record<CellType, Codec> = {
   rating: {
     parse: numberText,
     format: asText,
+    value: Number,
     validate: (d) => whole(d, 5),
     filterKind: 'range',
     align: 'left',
@@ -144,6 +154,7 @@ export const codecs: Record<CellType, Codec> = {
   progress: {
     parse: numberText,
     format: asText,
+    value: (d) => (d === '' ? null : Number(d)),
     validate: (d, _column, film) => (d === '' ? null : whole(d, film.rollTotal)),
     filterKind: 'range',
     align: 'left',

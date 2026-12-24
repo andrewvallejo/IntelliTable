@@ -5,7 +5,7 @@ const named = (...names: string[]): Option[] =>
 
 const AZ = ['A to Z', 'Z to A'] as const;
 
-/** Every column the table has. Adding one here is the whole job. */
+/** Every column the table has. Once the rows have a field, adding it here is the whole job. */
 export const columns: readonly ColumnMeta[] = [
   { key: 'stock', type: 'text', header: 'Stock', width: 232, tier: 1, order: AZ },
   { key: 'maker', type: 'select', header: 'Maker', width: 116, tier: 3, order: AZ,

@@ -11,8 +11,6 @@ import styles from './Table.module.css';
 
 const GUTTER = 44;
 
-const typingTypes = ['text', 'link', 'number', 'currency', 'progress'];
-
 export default function Table({ rows, columns, onMoveColumn }: {
   rows: Film[];
   columns: ColumnMeta[];
@@ -108,8 +106,7 @@ export default function Table({ rows, columns, onMoveColumn }: {
     // keystroke itself, so its editor has to exist before the default action.
     if (column.type === 'date') return start(film, column);
     act();
-    if (typingTypes.includes(column.type) || column.options || column.type === 'tags') start(film, column, e.key);
-    else start(film, column);
+    start(film, column, e.key);
   };
 
   return (

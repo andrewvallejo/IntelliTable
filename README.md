@@ -19,7 +19,9 @@
 
 ## Add a column
 
-One line in [`src/columns.ts`](src/columns.ts), for a field that the rows already have:
+Give the rows a field, in [`src/types/table.ts`](src/types/table.ts) and
+[`src/assets/films.ts`](src/assets/films.ts). Its column is then one line in
+[`src/columns.ts`](src/columns.ts):
 
 ```ts
 { key: 'rolls', type: 'number', header: 'Rolls', width: 64, tier: 2, order: ['fewest first', 'most first'] },
@@ -37,7 +39,8 @@ rules beside the others in [`src/utils/codecs.ts`](src/utils/codecs.ts) and its 
 number: { View: NumberCell, Editor: TextEditor, ...codecs.number },
 ```
 
-That is `{ View, Editor, parse, format, validate, filterKind, align }`. The last five have no UI in them.
+That is `{ View, Editor, parse, format, value, validate, filterKind, align }`. The last six have
+no UI in them, and TypeScript asks for any you leave out.
 
 ---
 

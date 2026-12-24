@@ -43,23 +43,6 @@ export function problemWith(film: Film, col: string, draft: string): string | nu
   return column.readOnly ? null : codecs[column.type].validate(draft, column, film);
 }
 
-function valueFrom(draft: string, col: string): Film[keyof Film] {
-  switch (columnByKey.get(col)!.type) {
-    case 'number':
-    case 'currency':
-    case 'rating':
-      return Number(draft);
-    case 'progress':
-      return draft === '' ? null : Number(draft);
-    case 'boolean':
-      return draft === '1';
-    case 'tags':
-      return draft ? draft.split('~') : [];
-    default:
-      return draft;
-  }
-}
-
 export const TAKEN = 'Not saved: that name is already on the shelf';
 
 export interface SaveResult {
@@ -70,6 +53,22 @@ export interface SaveResult {
   saved: string[];
 }
 
+/**
+ * Rows whose new name would be on the shelf twice. Renames are judged together,
+ * because one can free the name another needs, as when two stocks swap.
+ */
+function clashes(films: readonly Film[], renames: ReadonlyMap<string, string>): Set<string> {
+  const refused = new Set<string>();
+  const renamed = (f: Film) => renames.has(f.id) && !refused.has(f.id);
+  const name = (f: Film) => (renamed(f) ? renames.get(f.id)! : f.stock).toLowerCase();
+  const next = () =>
+    films.find((f, i) =>
+      renamed(f) && films.some((g, j) => g !== f && name(g) === name(f) && (j < i || !renamed(g))),
+    );
+  for (let film = next(); film; film = next()) refused.add(film.id);
+  return refused;
+}
+
 /** Valid drafts become saved values. Invalid and refused ones stay drafts. */
 export function save(films: readonly Film[], drafts: Drafts): SaveResult {
   const next = new Map(films.map((f) => [f.id, f]));
@@ -77,20 +76,23 @@ export function save(films: readonly Film[], drafts: Drafts): SaveResult {
   const failed: SaveResult['failed'] = {};
   const saved: string[] = [];
 
-  for (const [key, draft] of Object.entries(drafts)) {
+  const entries = Object.entries(drafts).map(([key, draft]) => {
     const { row, col } = splitKey(key);
-    const film = next.get(row)!;
-    const taken =
-      col === 'stock' &&
-      [...next.values()].some(
-        (f) => f.id !== row && f.stock.toLowerCase() === draft.toLowerCase(),
-      );
-    if (problemWith(film, col, draft)) left[key] = draft;
-    else if (taken) {
+    return { key, draft, row, col, valid: !problemWith(next.get(row)!, col, draft) };
+  });
+  const refused = clashes(
+    films,
+    new Map(entries.filter((e) => e.valid && e.col === 'stock').map((e) => [e.row, e.draft])),
+  );
+
+  for (const { key, draft, row, col, valid } of entries) {
+    if (!valid) left[key] = draft;
+    else if (col === 'stock' && refused.has(row)) {
       left[key] = draft;
       failed[key] = { draft, message: TAKEN };
     } else {
-      next.set(row, { ...film, [col]: valueFrom(draft, col) });
+      const { type } = columnByKey.get(col)!;
+      next.set(row, { ...next.get(row)!, [col]: codecs[type].value(draft) });
       saved.push(key);
     }
   }

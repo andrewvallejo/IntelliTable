@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditorExit } from '../useEditorExit';
-import { readNumber } from '@/utils/codecs';
+import { codecs, readNumber } from '@/utils/codecs';
 import type { EditorProps } from '../types';
 import styles from '../Cells.module.css';
 
@@ -26,7 +26,7 @@ export default function TextEditor(props: EditorProps) {
   const input = (
     <input
       ref={ref}
-      className={`${styles.input} ${column.type === 'number' || column.type === 'currency' ? styles.numeric : ''}`}
+      className={`${styles.input} ${codecs[column.type].align === 'right' ? styles.numeric : ''}`}
       aria-label={label}
       value={value}
       inputMode={numeric ? 'decimal' : column.type === 'link' ? 'url' : 'text'}
