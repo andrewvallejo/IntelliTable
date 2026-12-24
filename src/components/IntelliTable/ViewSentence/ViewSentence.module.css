@@ -21,8 +21,13 @@
   font: inherit;
 }
 
+.phrase {
+  white-space: nowrap;
+}
+
 .token {
   font-weight: 600;
+  white-space: normal;
 }
 
 .token:hover,
@@ -30,17 +35,35 @@
   text-decoration: underline;
 }
 
+/* 25 by 24 to hit, drawn as small as the text around it. */
 .remove {
-  margin-left: 4px;
+  margin: -1px -8px -1px -4px;
+  padding: 1px 8px;
   color: var(--faint);
+}
+
+.remove:hover {
+  color: var(--ink);
 }
 
 .link {
   color: var(--muted);
 }
 
+/* In the phone's filter sheet, in line with its title and fields. */
+.drop {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
 .held {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .held .link {
@@ -82,10 +105,31 @@
     height: 44px;
   }
 
-  /* 44px to tap, without moving a letter. */
-  .link,
-  .token {
-    margin-block: -11px;
+  /* Lines far enough apart that no phrase's tap area reaches into the next line. */
+  .sentence {
+    padding-top: 0;
+    line-height: 32px;
+  }
+
+  .token,
+  .held .link {
+    padding-block: 5px;
+    line-height: 22px;
+  }
+
+  /* The sentence reads on its own; what you can do with it sits below. */
+  .actions {
+    display: flex;
+    gap: 20px;
+    margin-block: 4px -11px;
+  }
+
+  .actions .link {
     padding-block: 11px;
+    line-height: 22px;
+  }
+
+  .dot {
+    display: none;
   }
 }

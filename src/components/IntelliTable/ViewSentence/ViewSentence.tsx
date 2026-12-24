@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import Popover from '../Popover/Popover';
 import FilterPanel from '../FilterPanel/FilterPanel';
 import ColumnsPanel from '../ColumnsPanel/ColumnsPanel';
@@ -25,30 +25,22 @@ export default function ViewSentence({ onMoveColumn, search }: {
   const changed = narrowed || view.sort !== null;
   const held = changed && visibleRows(films, drafts, view).join() !== order.join();
 
-  const token = (label: string, what: Open) => (
-    <button type="button" className={styles.token} aria-haspopup="dialog"
-      onClick={(e) => setOpen({ ...what, anchor: e.currentTarget })}>
-      {label}
-    </button>
-  );
-  const remove = (label: string, run: () => void) => (
-    <button type="button" className={styles.remove} aria-label={`Remove ${label}`} onClick={run}>×</button>
-  );
-
-  const parts: ReactNode[] = view.filters.map((f) => (
-    <span key={f.key}>
-      {token(filterPhrase(f), { what: 'filter', key: f.key })}
-      {remove(filterPhrase(f), () => dispatch({ type: 'view', view: { filters: view.filters.filter((x) => x !== f) } }))}
+  // The punctuation stays with its phrase, so a line never starts with a comma.
+  // On a phone the × would be too small to hit: the sheet removes it instead.
+  const phrase = (label: string, what: Open, end: string, remove?: () => void) => (
+    <span className={styles.phrase}>
+      <button type="button" className={styles.token} aria-haspopup="dialog"
+        onClick={(e) => setOpen({ ...what, anchor: e.currentTarget })}>
+        {label}
+      </button>
+      {remove && !phone && (
+        <button type="button" className={styles.remove} aria-label={`Remove ${label}`} onClick={remove}>×</button>
+      )}
+      {end}
     </span>
-  ));
-  // Sorting is always in the sentence, so every size can change it.
-  parts.push(
-    <span key="sort">
-      {view.sort ? 'sorted by ' : 'in '}
-      {token(view.sort ? sortPhrase(view.sort) : 'shelf order', { what: 'sort' })}
-      {view.sort && remove('sorting', () => dispatch({ type: 'view', view: { sort: null } }))}
-    </span>,
   );
+  const drop = (key: string) =>
+    dispatch({ type: 'view', view: { filters: view.filters.filter((f) => f.key !== key) } });
 
   const count = `${narrowed ? `${order.length} of ` : ''}${films.length} kinds of camera film`;
   const q = view.q.trim();
@@ -73,38 +65,41 @@ export default function ViewSentence({ onMoveColumn, search }: {
         {count}
         {q && <> matching “{q}”</>}
         {view.filters.length ? ': ' : changed ? ', ' : ' '}
-        {parts.map((part, i) => (
-          <span key={i}>
-            {i > 0 && ', '}
-            {part}
-          </span>
+        {view.filters.map((f) => (
+          <Fragment key={f.key}>
+            {phrase(filterPhrase(f), { what: 'filter', key: f.key }, ',', () => drop(f.key))}{' '}
+          </Fragment>
         ))}
-        .
+        {/* Sorting is always in the sentence, so every size can change it. */}
+        {view.sort ? 'sorted by ' : 'in '}
+        {view.sort
+          ? phrase(sortPhrase(view.sort), { what: 'sort' }, '.', () => dispatch({ type: 'view', view: { sort: null } }))
+          : phrase('shelf order', { what: 'sort' }, '.')}
+        {' '}
         {held && (
           <span className={styles.held}>
-            {' '}Order held ·{' '}
+            Order held ·{' '}
             <button type="button" className={styles.link} onClick={() => dispatch({ type: 'resort' })}>Re-sort</button>
           </span>
         )}{' '}
-        <button type="button" className={styles.link}
-          onClick={(e) => setOpen({ what: 'add', anchor: e.currentTarget })}>
-          Add filter
-        </button>
-        {changed && (
-          <>
-            {' · '}
-            <button type="button" className={styles.link}
-              onClick={() => dispatch({ type: 'view', view: { sort: null, filters: [], q: '' } })}>
-              Reset view
-            </button>
-          </>
-        )}
-        {phone && (
-          <>
-            {' · '}
+        <span className={styles.actions}>
+          <button type="button" className={styles.link}
+            onClick={(e) => setOpen({ what: 'add', anchor: e.currentTarget })}>
+            Add filter
+          </button>
+          {changed && (
+            <>
+              <span className={styles.dot}> · </span>
+              <button type="button" className={styles.link}
+                onClick={() => dispatch({ type: 'view', view: { sort: null, filters: [], q: '' } })}>
+                Reset view
+              </button>
+            </>
+          )}
+          {phone && (
             <button type="button" className={styles.link} onClick={copy}>{copied || 'Copy link'}</button>
-          </>
-        )}
+          )}
+        </span>
       </p>
       <div className={styles.tools}>
         {search}
@@ -133,6 +128,15 @@ export default function ViewSentence({ onMoveColumn, search }: {
         >
           {open.what === 'columns' && <ColumnsPanel onMove={onMoveColumn} />}
           {panel && <FilterPanel key={panel.key} column={panel} />}
+          {panel && phone && view.filters.some((f) => f.key === panel.key) && (
+            <button type="button" className={styles.drop}
+              onClick={() => {
+                drop(panel.key);
+                setOpen(null);
+              }}>
+              Remove filter
+            </button>
+          )}
           {open.what === 'add' &&
             columns.map((c, i) => (
               <button key={c.key} type="button" autoFocus={i === 0} className={list.option}
