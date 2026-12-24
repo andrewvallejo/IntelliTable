@@ -1,7 +1,8 @@
 import { columnByKey, columns, defaultCols } from '@/columns';
 import { codecs } from './codecs';
 import { splitKey, withDraft } from './drafts';
-import type { Drafts, Film, Filter, View } from '@/types/table';
+import { optionsOf, readBound } from './view';
+import type { Drafts, Film, View } from '@/types/table';
 
 // ?sort=rolls.desc&f=type.in.slide~bw;iso.gte.400&q=port&cols=stock,type&row=07&d=07.rolls:6
 // Read it by eye. Defaults are left out.
@@ -60,22 +61,28 @@ export function readSearch(
   const [sortKey, dir] = (raw.get('sort') ?? '').split('.');
   if (columnByKey.has(sortKey) && (dir === 'asc' || dir === 'desc')) view.sort = { key: sortKey, dir };
 
+  // A filter the table can't read is left out, and a column has only one.
   for (const item of list('f')) {
     const [key, op, ...rest] = item.split('.');
     const value = rest.join('.');
     const column = columnByKey.get(key);
     if (!column || !value) continue;
     const kind = codecs[column.type].filterKind;
-    if (op === 'has' && kind === 'contains') {
+    const present = view.filters.find((f) => f.key === key);
+    if (op === 'has' && kind === 'contains' && !present) {
       view.filters.push({ key, kind, text: dec(value) });
-    } else if (op === 'in' && kind === 'any') {
-      view.filters.push({ key, kind, values: value.split('~').map(dec) });
-    } else if ((op === 'gte' || op === 'lte') && kind === 'range') {
-      let range = view.filters.find(
-        (f): f is Extract<Filter, { kind: 'range' }> => f.key === key && f.kind === 'range',
+    } else if (op === 'in' && kind === 'any' && !present) {
+      const options = optionsOf(column);
+      const values = [...new Set(value.split('~').map(dec))].filter(
+        (v) => v && (!options || options.some((o) => o.id === v)),
       );
-      if (!range) view.filters.push((range = { key, kind }));
-      range[op === 'gte' ? 'from' : 'to'] = dec(value);
+      if (values.length) view.filters.push({ key, kind, values });
+    } else if ((op === 'gte' || op === 'lte') && kind === 'range') {
+      const bound = readBound(column, dec(value));
+      if (bound === undefined) continue;
+      const range = present?.kind === 'range' ? present : { key, kind };
+      if (range !== present) view.filters.push(range);
+      range[op === 'gte' ? 'from' : 'to'] = bound;
     }
   }
 

@@ -2,15 +2,13 @@ import { useState } from 'react';
 import { useTableApi } from '../context';
 import { cells } from '../IntelliCell/Cells';
 import { films } from '@/assets/films';
-import { readNumber } from '@/utils/codecs';
-import { readMonth } from '@/utils/view';
+import { optionsOf, readBound } from '@/utils/view';
 import type { ColumnMeta } from '@/types/column';
 import type { Filter } from '@/types/table';
 import list from '../IntelliCell/Cells/List.module.css';
 import styles from './FilterPanel.module.css';
 
 const tagOptions = [...new Set(films.flatMap((f) => f.goodFor))].sort().map((t) => ({ id: t, label: t }));
-const yesNo = [{ id: '1', label: 'Cold stored' }, { id: '0', label: 'Not cold stored' }];
 
 /** One column's filter. It applies as you type or tick. */
 export default function FilterPanel({ column }: { column: ColumnMeta }) {
@@ -34,7 +32,7 @@ export default function FilterPanel({ column }: { column: ColumnMeta }) {
   }
 
   if (kind === 'any') {
-    const options = column.type === 'tags' ? tagOptions : column.type === 'boolean' ? yesNo : (column.options ?? []);
+    const options = column.type === 'tags' ? tagOptions : (optionsOf(column) ?? []);
     const values = filter?.kind === 'any' ? filter.values : [];
     return (
       <div>
@@ -65,16 +63,11 @@ function Range({ column, filter, set }: {
   const [from, setFrom] = useState(show(filter?.from));
   const [to, setTo] = useState(show(filter?.to));
 
-  const read = (s: string) => {
-    if (date) return readMonth(s);
-    const n = readNumber(s);
-    return n === null ? undefined : String(n);
-  };
   const apply = (a: string, b: string) => {
     setFrom(a);
     setTo(b);
-    const low = read(a);
-    const high = read(b);
+    const low = readBound(column, a);
+    const high = readBound(column, b);
     set(low === undefined && high === undefined ? null : { key: column.key, kind: 'range', from: low, to: high });
   };
 

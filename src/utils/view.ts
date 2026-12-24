@@ -1,8 +1,13 @@
 import { columnByKey, columns } from '@/columns';
-import { codecs, splitTags } from './codecs';
+import { codecs, readNumber, splitTags } from './codecs';
 import { problemWith, seenText } from './drafts';
-import type { ColumnMeta } from '@/types/column';
+import type { ColumnMeta, Option } from '@/types/column';
 import type { Drafts, Film, Filter, Sort } from '@/types/table';
+
+const yesNo: readonly Option[] = [{ id: '1', label: 'Cold stored' }, { id: '0', label: 'Not cold stored' }];
+
+/** What an "any of" filter can pick from. Tags are open-ended, so they have none. */
+export const optionsOf = (column: ColumnMeta) => (column.type === 'boolean' ? yesNo : column.options);
 
 export const labelOf = (column: ColumnMeta, id: string) =>
   column.options?.find((o) => o.id === id)?.label ?? id;
@@ -10,14 +15,23 @@ export const labelOf = (column: ColumnMeta, id: string) =>
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
 /** Reads 2027-03, 3/2027 and Mar 2027. Not every browser has a month picker. */
-export function readMonth(text: string): string | undefined {
-  const [, first, last] = text.trim().match(/^(\d{4}|\d{1,2}|[a-z]{3,9})[-/. ]+(\d{4}|\d{1,2})$/i) ?? [];
+function readMonth(text: string): string | undefined {
+  // A link carries the whole date, and only its month counts.
+  const typed = text.trim().replace(/^(\d{4}-\d{2})-\d{2}$/, '$1');
+  const [, first, last] = typed.match(/^(\d{4}|\d{1,2}|[a-z]{3,9})[-/. ]+(\d{4}|\d{1,2})$/i) ?? [];
   if (!first) return undefined;
   const [month, year] = first.length === 4 && /\d/.test(first) ? [last, first] : [first, last];
   const at = /\d/.test(month)
     ? Number(month)
     : months.findIndex((m) => month.toLowerCase().startsWith(m.toLowerCase())) + 1;
   return year.length === 4 && at >= 1 && at <= 12 ? `${year}-${String(at).padStart(2, '0')}-01` : undefined;
+}
+
+/** One end of a range, typed or from a link, in the form filters compare. */
+export function readBound(column: ColumnMeta, text: string): string | undefined {
+  if (column.type === 'date') return readMonth(text);
+  const n = readNumber(text);
+  return n === null ? undefined : String(n);
 }
 
 export const monthYear = (date: string) => {
