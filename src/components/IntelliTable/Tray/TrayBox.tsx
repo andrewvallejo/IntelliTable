@@ -82,7 +82,7 @@ export default function TrayBox({ shownRows, onSave, onHold }: Props) {
     return (
       <>
         {lead}
-        {broken.length > 0 && <> · {toFix(phone ? String(broken.length) : needs)}</>}
+        {broken.length > 0 && (phone ? toFix(`${broken.length} to fix`) : <> · {toFix(needs)}</>)}
         {!phone && hiddenRows > 0 && <span className={styles.quiet}> ({hiddenRows} hidden by the filter)</span>}
         {inHiddenColumns.length > 0 && (
           <>
@@ -167,7 +167,7 @@ export default function TrayBox({ shownRows, onSave, onHold }: Props) {
                   {!phone && <button type="button" className={styles.button} onClick={askToDiscard}>Discard</button>}
                   {(ready > 0 || saving) && (
                     <button type="button" className={`${styles.primary} ${styles.save}`} disabled={!!saving} onClick={onSave}>
-                      {saving ? `Saving ${sending}…` : `Save ${ready}`}
+                      {saving ? (phone ? 'Saving…' : `Saving ${sending}…`) : `Save ${ready}`}
                     </button>
                   )}
                 </span>

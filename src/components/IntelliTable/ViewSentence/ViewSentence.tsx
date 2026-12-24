@@ -5,7 +5,7 @@ import ColumnsPanel from '../ColumnsPanel/ColumnsPanel';
 import SortPanel from '../SortPanel/SortPanel';
 import { useTableApi } from '../context';
 import { columnByKey, columns } from '@/columns';
-import { filterPhrase, sortPhrase, visibleRows } from '@/utils/view';
+import { filterPhrase, quoted, sortPhrase, visibleRows } from '@/utils/view';
 import { writeSearch } from '@/utils/url';
 import list from '../IntelliCell/Cells/List.module.css';
 import styles from './ViewSentence.module.css';
@@ -63,7 +63,7 @@ export default function ViewSentence({ onMoveColumn, search }: {
     <div className={styles.line}>
       <p className={styles.sentence} data-view>
         {count}
-        {q && <> matching “{q}”</>}
+        {q && ` matching ${quoted(q)}`}
         {view.filters.length ? ': ' : changed ? ', ' : ' '}
         {view.filters.map((f) => (
           <Fragment key={f.key}>

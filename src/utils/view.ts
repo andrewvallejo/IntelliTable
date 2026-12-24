@@ -120,7 +120,7 @@ const orList = (items: string[]) =>
 /** A filter as the words that go in the view sentence. */
 export function filterPhrase(filter: Filter): string {
   const column = columnByKey.get(filter.key) ?? columns[0];
-  if (filter.kind === 'contains') return `${lower(column)} matching “${filter.text}”`;
+  if (filter.kind === 'contains') return `${lower(column)} matching ${quoted(filter.text)}`;
   if (filter.kind === 'any') {
     if (column.type === 'boolean') {
       return filter.values.length > 1
