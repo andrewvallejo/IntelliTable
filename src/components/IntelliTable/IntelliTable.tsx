@@ -40,6 +40,7 @@ export default function IntelliTable() {
   const wasOpen = useRef(state.view.row);
   const compared = useRef(false);
   const noticeTimer = useRef(0);
+  const heldKey = useRef<string | null>(null);
 
   const byId = useMemo(() => new Map(state.films.map((f) => [f.id, f])), [state.films]);
   const rows = state.order.map((id) => byId.get(id)!);
@@ -143,9 +144,6 @@ export default function IntelliTable() {
   };
 
   // Saving is pretend: a short wait, then the valid drafts become the print.
-  const save = () => {
-    if (!state.saving && Object.keys(state.drafts).length) dispatch({ type: 'saving' });
-  };
   useEffect(() => {
     if (!state.saving) return;
     const timer = setTimeout(() => dispatch({ type: 'saved' }), 600);
@@ -187,6 +185,7 @@ export default function IntelliTable() {
       if (mod || e.altKey) return;
       if (e.key === '\\') {
         stop();
+        heldKey.current = e.code;
         setHeld(true);
       } else if (e.key === '/') {
         stop();
@@ -205,7 +204,8 @@ export default function IntelliTable() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => keys.current(e);
     const esc = (e: KeyboardEvent) => escape.current(e);
-    const up = (e: KeyboardEvent) => e.key === '\\' && setHeld(false);
+    // By position, because with Shift down the same key is a "|".
+    const up = (e: KeyboardEvent) => e.code === heldKey.current && setHeld(false);
     const away = () => setHeld(false);
     addEventListener('keydown', down, true);
     addEventListener('keydown', esc);
@@ -295,7 +295,7 @@ export default function IntelliTable() {
       {record.shown && <Record key={record.shown.id} film={record.shown} leaving={record.leaving} />}
       <Tray
         shownRows={new Set(state.order)}
-        onSave={save}
+        onSave={() => dispatch({ type: 'saving' })}
         onHold={(next) => setHeld((h) => (next === 'toggle' ? !h : next))}
       />
       {help && <Help onClose={() => setHelp(false)} />}
