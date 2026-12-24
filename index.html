@@ -2,12 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="description" content="Columns are configured, not hand-coded. Edits are drafts until you save them. Every view has a link." />
+    <meta name="theme-color" content="#fbfcfd" />
     <script>
-      // The room is set before the first paint.
-      document.documentElement.dataset.room =
-        localStorage.getItem('intellitable.room') ||
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'darkroom' : 'lightbox');
+      // The room is set before the first paint. Storage may be blocked.
+      (function () {
+        var chosen = null;
+        try {
+          chosen = localStorage.getItem('intellitable.room');
+        } catch {
+          // Blocked: follow the system.
+        }
+        var room = chosen || (matchMedia('(prefers-color-scheme: dark)').matches ? 'darkroom' : 'lightbox');
+        document.documentElement.dataset.room = room;
+        document.querySelector('meta[name="theme-color"]').content = room === 'darkroom' ? '#120a09' : '#fbfcfd';
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual" />
     <title>IntelliTable</title>
