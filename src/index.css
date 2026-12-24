@@ -1,6 +1,6 @@
 /* Two rooms: the lightbox, and the darkroom under its safelight. */
 :root {
-  --page: #f4f7f9;
+  --page: #fbfcfd;
   --surface: #ffffff;
   --sunk: #e6ecf0;
   --ink: #0c1115;
@@ -34,7 +34,7 @@
   --muted: #c2988d;
   --faint: #a87d71;
   --line: #33201c;
-  --strip: #050303;
+  --strip: #000000;
   --strip-ink: #f3d9d0;
   --strip-muted: #c2988d;
   --mark: #fff4ef;

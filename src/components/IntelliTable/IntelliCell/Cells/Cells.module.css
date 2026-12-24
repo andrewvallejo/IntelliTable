@@ -21,9 +21,11 @@
 
 .glyph {
   display: inline-block;
-  width: 16px;
-  font-size: 11px;
-  text-align: left;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  fill: currentColor;
 }
 
 .editor {

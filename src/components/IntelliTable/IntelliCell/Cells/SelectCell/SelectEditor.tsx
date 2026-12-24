@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Popover from '../../../Popover/Popover';
 import { useEditorExit } from '../useEditorExit';
 import SelectCell from './SelectCell';
+import Glyph from './Glyph';
 import type { EditorProps } from '../types';
 import list from '../List.module.css';
 
@@ -55,7 +56,7 @@ export default function SelectEditor(props: EditorProps) {
                 commit();
               }}>
               <span className={list.check}>{o.id === initial ? '✓' : ''}</span>
-              {o.glyph && <span aria-hidden="true">{o.glyph}</span>}
+              {o.glyph && <Glyph shape={o.glyph} />}
               {o.label}
             </button>
           ))}

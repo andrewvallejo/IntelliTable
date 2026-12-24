@@ -26,7 +26,7 @@
 
 /* Room between the bar and the stroke. */
 .clearBar > svg[data-mark] {
-  top: calc(100% + 1px);
+  top: calc(100% + 3px);
 }
 
 /* The two layers cross-fade when they're compared. */

@@ -40,18 +40,13 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 16px;
+  width: 12px;
   height: 36px;
   padding: 0;
   border: 0;
   background: var(--strip);
   color: var(--strip-muted);
   opacity: 0;
-}
-
-.right .more {
-  right: auto;
-  left: 0;
 }
 
 .header:hover .more,

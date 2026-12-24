@@ -6,7 +6,7 @@ export type ColumnKey = Exclude<keyof Film, 'id' | 'rollTotal'>;
 export interface Option {
   id: string;
   label: string;
-  glyph?: string;
+  glyph?: 'dot' | 'square' | 'ring';
 }
 
 export interface ColumnMeta {

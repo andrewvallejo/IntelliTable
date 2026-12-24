@@ -12,9 +12,9 @@ export const columns: readonly ColumnMeta[] = [
     options: named('Kodak', 'Ilford', 'Fujifilm', 'CineStill', 'Foma', 'Lomography', 'House') },
   { key: 'type', type: 'select', header: 'Type', width: 140, tier: 2, order: AZ,
     options: [
-      { id: 'color', label: 'Color negative', glyph: '●' },
-      { id: 'slide', label: 'Slide', glyph: '■' },
-      { id: 'bw', label: 'Black & white', glyph: '○' },
+      { id: 'color', label: 'Color negative', glyph: 'dot' },
+      { id: 'slide', label: 'Slide', glyph: 'square' },
+      { id: 'bw', label: 'Black & white', glyph: 'ring' },
     ] },
   { key: 'iso', type: 'number', header: 'ISO', width: 64, tier: 2,
     readOnly: 'Box speed is a fact. Read-only.', order: ['slowest first', 'fastest first'] },
@@ -31,7 +31,7 @@ export const columns: readonly ColumnMeta[] = [
   { key: 'goodFor', type: 'tags', header: 'Good for', width: 216, tier: 3, order: AZ },
   { key: 'keeper', type: 'avatar', header: 'Keeper', width: 150, tier: 3, order: AZ, hidden: true,
     options: named('Odile V.', 'Tomás R.', 'Wen L.', 'Priya S.', 'Bram K.') },
-  { key: 'cold', type: 'boolean', header: 'Cold stored', width: 96, tier: 3, hidden: true,
+  { key: 'cold', type: 'boolean', header: 'Cold stored', width: 112, tier: 3, hidden: true,
     order: ['warm first', 'cold first'] },
   { key: 'site', type: 'link', header: 'Maker’s site', width: 150, tier: 3, order: AZ, hidden: true },
 ];

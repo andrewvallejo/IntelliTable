@@ -14,7 +14,8 @@ export default function DateCell({ text, valid }: ViewProps) {
   if (away < 0) return <span className={styles.clip}>Expired {monthYear(text)}</span>;
   return (
     <span className={styles.clip}>
-      {monthYear(text)} <span className={styles.muted}>{away === 0 ? 'this month' : `in ${away} mo`}</span>
+      {monthYear(text)}
+      {away < 6 && <span className={styles.muted}> {away === 0 ? 'this month' : `in ${away} mo`}</span>}
     </span>
   );
 }

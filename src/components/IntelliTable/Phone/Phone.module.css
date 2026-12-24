@@ -197,3 +197,13 @@ li.nothing {
     }
   }
 }
+
+.list li:global([data-travel]) {
+  position: relative;
+  z-index: 1;
+  background: var(--page);
+}
+
+.list li:global([data-travel='up']) {
+  z-index: 2;
+}

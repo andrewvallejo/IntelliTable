@@ -8,7 +8,7 @@
 .track {
   width: 64px;
   height: 2px;
-  background: var(--sunk);
+  background: var(--line);
 }
 
 .bar {

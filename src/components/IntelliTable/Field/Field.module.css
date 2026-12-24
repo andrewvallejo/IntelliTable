@@ -37,8 +37,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The box reaches 8px past the value, so the text stays where it was. */
 .value > span:has(> input) {
-  padding: 0 4px;
+  right: -8px;
+  left: -8px;
+  padding: 0 14px 0 12px;
 }
 
 .value input {
