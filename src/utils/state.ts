@@ -79,7 +79,7 @@ export function reducer(state: TableState, action: Action): TableState {
     case 'restore':
       return state.discarded ? change(state, { ...state.discarded, ...state.drafts }) : state;
     case 'forget':
-      return state.discarded ? { ...state, discarded: null, note: '' } : state;
+      return state.discarded || state.note ? { ...state, discarded: null, note: '' } : state;
     case 'undo': {
       const previous = state.history.at(-1);
       if (!previous) return state;
@@ -103,7 +103,6 @@ export function reducer(state: TableState, action: Action): TableState {
       const result = save(state.films, sent);
       const drafts = { ...state.drafts };
       for (const key of result.saved) delete drafts[key];
-      const left = Object.keys(result.drafts).length;
       return {
         ...state,
         films: result.films,
@@ -112,7 +111,8 @@ export function reducer(state: TableState, action: Action): TableState {
         history: [],
         saving: null,
         origin: 'own',
-        note: `Saved ${result.saved.length}.${left ? ` ${left} still ${left === 1 ? 'needs' : 'need'} fixing.` : ''}`,
+        // Never "Saved 0": what needs fixing speaks for itself.
+        note: result.saved.length ? `Saved ${result.saved.length}.` : '',
       };
     }
     case 'view': {

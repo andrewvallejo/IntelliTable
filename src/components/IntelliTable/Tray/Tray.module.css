@@ -24,14 +24,22 @@
 }
 
 /* The bar stays exactly where it is while the list opens above it. */
-.tray[data-state='review'] .inner {
+.inner.wide {
   min-width: 440px;
 }
 
+/* Clipped by the tray until it grows. It takes no width of its own. */
 .sheet {
+  visibility: hidden;
   width: 0;
   min-width: 100%;
   border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  opacity: 0;
+}
+
+.sheet.open {
+  visibility: visible;
+  opacity: 1;
 }
 
 .about {
@@ -76,7 +84,23 @@
   visibility: hidden;
 }
 
-.toFix [data-flag] {
+.quiet {
+  color: var(--strip-muted);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--strip-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link [data-flag] {
   display: inline-grid;
   color: #050303;
   vertical-align: -2px;
@@ -112,6 +136,12 @@
 
 .button:hover {
   background: rgb(255 255 255 / 0.1);
+}
+
+/* Held down or open reads the same. */
+.button[aria-pressed='true'],
+.button[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.2);
 }
 
 .primary {
@@ -201,7 +231,7 @@
   }
 
   .inner,
-  .tray[data-state='review'] .inner {
+  .inner.wide {
     width: 100%;
     min-width: 0;
     max-width: none;
@@ -220,16 +250,20 @@
   .count {
     margin-right: 0;
     letter-spacing: 0;
-    overflow: hidden;
   }
 
   .count > span {
-    overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .actions {
     gap: 0;
+  }
+
+  /* 44px to tap, without moving a letter. */
+  .count .link {
+    margin: -14px -8px;
+    padding: 14px 8px;
   }
 
   .button,
@@ -248,18 +282,25 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The list arrives once the tray has made room for it. */
-  .sheet {
-    animation: arrive 120ms 100ms backwards;
-  }
-
   .tray {
+    animation: rise 200ms cubic-bezier(0.2, 0, 0, 1);
     transition: left 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  @keyframes arrive {
+  .sheet {
+    transition:
+      opacity 120ms,
+      visibility 0s 220ms;
+  }
+
+  .sheet.open {
+    transition: opacity 120ms;
+  }
+
+  @keyframes rise {
     from {
       opacity: 0;
+      transform: translateY(12px);
     }
   }
 }

@@ -33,6 +33,8 @@ export interface TableApi {
   /** Where Enter and Tab go after a commit. */
   moveFrom: (row: string, col: string, move: Move) => void;
   openRow: (row: string) => void;
+  /** Brings a cell into view, showing its row or column if need be. */
+  goTo: (row: string, col: string) => void;
   closeRow: () => void;
   /** A short message under one cell, also read out. */
   notice: { key: string; text: string } | null;

@@ -1,3 +1,4 @@
+import type { View } from '@/types/table';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Masthead from './Masthead/Masthead';
 import ViewSentence from './ViewSentence/ViewSentence';
@@ -16,6 +17,9 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { columnByKey } from '@/columns';
 import { cellKey, problemWith, withDraft } from '@/utils/drafts';
 import styles from './IntelliTable.module.css';
+
+const shelf = 'A shared darkroom keeps its film in the fridge.';
+const demo = 'Demo: saves are pretend and last until you reload.';
 
 const typing = (node: EventTarget | null) =>
   node instanceof HTMLElement && node.matches('input:not([type=checkbox]), textarea');
@@ -232,9 +236,18 @@ export default function IntelliTable() {
     };
   }, []);
 
+  const goTo = (row: string, col: string) => {
+    if (phone) return openRow(row);
+    const view: Partial<View> = {};
+    if (!state.view.cols.includes(col)) view.cols = [...state.view.cols, col];
+    if (!state.order.includes(row)) Object.assign(view, { filters: [], q: '' });
+    if (view.cols || view.filters) dispatch({ type: 'view', view });
+    select({ row, col }, true);
+  };
+
   const api: TableApi = {
     state, dispatch, phone, comparing, editing, setEditing, selected, select,
-    commit, moveFrom, openRow, closeRow, notice, say,
+    commit, moveFrom, openRow, closeRow, goTo, notice, say,
   };
 
   const exampleDrafts = state.origin === 'examples' && Object.keys(state.drafts).length > 0;
@@ -253,19 +266,25 @@ export default function IntelliTable() {
                 onChange={(e) => dispatch({ type: 'view', view: { q: e.target.value } })} />
             }
           />
-          <p className={styles.demo}>
-            {exampleDrafts && (
-              <>
-                Three example edits are penciled in to show the draft layer.{' '}
-                {phone ? 'Hold Compare' : <>Hold <kbd>\</kbd></>} to lift them, or{' '}
-                <button type="button" onClick={() => dispatch({ type: 'discard' })}>wipe them off</button>.{' '}
-              </>
-            )}
-            Demo: saves are pretend and last until you reload.
-          </p>
+          {(!phone || exampleDrafts) && (
+            <p className={styles.demo}>
+              {!phone && `${shelf} `}
+              {exampleDrafts && (
+                <>
+                  Three example edits are penciled in{phone ? '.' : ' to show the draft layer.'} Hold{' '}
+                  {phone ? 'Compare' : <kbd>\</kbd>} to lift them, or{' '}
+                  <button type="button" onClick={() => dispatch({ type: 'discard' })}>wipe them off</button>.{' '}
+                </>
+              )}
+              {!phone && demo}
+            </p>
+          )}
           <div className={styles.rows}>
             {phone ? (
-              <PhoneList rows={rows} />
+              <>
+                <PhoneList rows={rows} />
+                <p className={styles.after}>{shelf} {demo}</p>
+              </>
             ) : (
               <Table rows={rows} columns={columns} onMoveColumn={moveColumn} />
             )}
