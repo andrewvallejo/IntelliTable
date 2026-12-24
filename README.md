@@ -8,7 +8,12 @@
   <img src="https://img.shields.io/badge/CSS_Modules-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
 </p>
 
-<!-- Picture goes here. -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/darkroom.webp" />
+    <img src="docs/lightbox.webp" alt="Two numbers are changed and marked in pencil, compared with the saved values, then saved" />
+  </picture>
+</p>
 
 ---
 
