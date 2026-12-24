@@ -1,4 +1,5 @@
-import { save, withDraft, withoutDraft, type SaveResult } from './drafts';
+import { save, splitKey, withDraft, withoutDraft, type SaveResult } from './drafts';
+import { draftState } from './draftState';
 import { visibleRows } from './view';
 import type { Drafts, Film, View } from '@/types/table';
 
@@ -92,8 +93,15 @@ export function reducer(state: TableState, action: Action): TableState {
         discarded: null,
       };
     }
-    case 'saving':
+    case 'saving': {
+      const ready = Object.keys(state.drafts).some((key) => {
+        const { row, col } = splitKey(key);
+        return !draftState(state, state.films.find((f) => f.id === row)!, col).problem;
+      });
+      // With nothing to save, the key must not cost anyone their undo.
+      if (state.saving || !ready) return state;
       return { ...state, saving: state.drafts, note: '', discarded: null };
+    }
     case 'saved': {
       if (!state.saving) return state;
       // Only what was on screen at the press, and hasn't changed since.
@@ -108,7 +116,7 @@ export function reducer(state: TableState, action: Action): TableState {
         films: result.films,
         drafts,
         failed: result.failed,
-        history: [],
+        history: result.saved.length ? [] : state.history,
         saving: null,
         origin: 'own',
         // Never "Saved 0": what needs fixing speaks for itself.
